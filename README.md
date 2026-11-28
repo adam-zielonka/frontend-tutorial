@@ -1,4 +1,4 @@
-# Progress and capacity — start
+# Progress and capacity — solution
 
 Show how full the shipment is and stop loading at ten pallets.
 

@@ -1,6 +1,6 @@
 {
   "id": "08-03-progress-and-capacity",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Import ProgressIndicator and add a capacity constant of 10.",
