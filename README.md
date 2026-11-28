@@ -1,6 +1,6 @@
-# Autorun (Bonus) — solution
+# Write the first test — start
 
-Keep the counters in localStorage with autorun.
+Watch a test fail, fix it, then test typing 42 and adding 1.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Fall back to localStorage when the URL has no value.
-- Save the counters with autorun.
+- new counter: expect 1, read the failure, then fix it to 0.
+- add to a typed value: setValue('42'), add(1), expect 43.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/10-autorun) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-10-autorun-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-10-autorun-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/06-tests/01-first-test) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-01-first-test-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-01-first-test-solution-v6)
 
 ## All checkpoints
 

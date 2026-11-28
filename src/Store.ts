@@ -1,4 +1,4 @@
-import { autorun, makeAutoObservable, reaction } from 'mobx';
+import { makeAutoObservable } from 'mobx';
 
 let nextId = 1;
 
@@ -59,22 +59,3 @@ export class Store {
 }
 
 export const store = new Store();
-
-const urlParams = new URLSearchParams(window.location.search);
-const saved = localStorage.getItem('counters');
-store.fromString(urlParams.get('value') || saved || '');
-
-reaction(() => store.asString, value => {
-  const urlParams = new URLSearchParams(window.location.search);
-  urlParams.set('value', value);
-  window.history.replaceState({}, '', `?${urlParams}`);
-});
-
-autorun(() => {
-  localStorage.setItem('counters', store.asString);
-});
-
-declare global {
-  interface Window { store: Store }
-}
-window.store = store;

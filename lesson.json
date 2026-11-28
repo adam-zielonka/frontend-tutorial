@@ -1,9 +1,9 @@
 {
-  "id": "04-10-autorun",
-  "variant": "solution",
+  "id": "06-01-first-test",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Fall back to localStorage when the URL has no value.",
-    "Save the counters with autorun."
+    "new counter: expect 1, read the failure, then fix it to 0.",
+    "add to a typed value: setValue('42'), add(1), expect 43."
   ]
 }
