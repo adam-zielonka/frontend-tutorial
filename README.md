@@ -1,6 +1,6 @@
-# Your turn — solution
+# Fetch using await — start
 
-Test invalid input, reset, a new Store, and adding and removing counters with the limit.
+Load the ramps from the server with fetch and await, and turn the response into Ramp objects.
 
 ## Run
 
@@ -15,14 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- CounterStore: ignore invalid input, reset.
-- Store: new store, add and remove counters with the limit of four.
+- Add BASE_URL and the RampResponse type to /api.ts.
+- In getRamps, await fetch and response.json(), and throw when response.ok is false.
+- Map every record to a new Ramp.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/06-tests/02-your-turn) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-02-your-turn-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-02-your-turn-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/07-fetch/01-await) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-01-await-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-01-await-solution-v6)
 
 ## All checkpoints
 

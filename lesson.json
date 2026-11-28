@@ -1,9 +1,10 @@
 {
-  "id": "06-02-your-turn",
-  "variant": "solution",
+  "id": "07-01-await",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "CounterStore: ignore invalid input, reset.",
-    "Store: new store, add and remove counters with the limit of four."
+    "Add BASE_URL and the RampResponse type to /api.ts.",
+    "In getRamps, await fetch and response.json(), and throw when response.ok is false.",
+    "Map every record to a new Ramp."
   ]
 }
