@@ -1,4 +1,4 @@
-# Fixing store — start
+# Fixing store — solution
 
 Let the store remember whether the ramps are loading or failed, and let the user retry.
 

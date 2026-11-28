@@ -1,6 +1,6 @@
 {
   "id": "07-03-store",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add status and error to Store and set them in init.",
