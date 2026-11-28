@@ -1,4 +1,4 @@
-# Add an icon and a design — start
+# Add an icon and a design — solution
 
 Give Load pallet an icon and the Emphasized design, and add a Reset button.
 

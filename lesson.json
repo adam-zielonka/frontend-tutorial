@@ -1,6 +1,6 @@
 {
   "id": "08-02-icon-and-design",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Import the add and refresh icons from @ui5/webcomponents-icons/dist.",
