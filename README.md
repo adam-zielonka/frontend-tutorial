@@ -1,4 +1,4 @@
-# Follow the page into App — start
+# Follow the page into App — solution
 
 Follow a Vite page from index.html to App, then clean the template App down to a heading and the counter button.
 
