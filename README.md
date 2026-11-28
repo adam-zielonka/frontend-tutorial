@@ -1,4 +1,4 @@
-# Describe a shipment with types — start
+# Describe a shipment with types — solution
 
 Add a typed priority to every shipment, show it in the list, then see what the preview does with a typo.
 

@@ -1,6 +1,6 @@
 {
   "id": "01-01-shipment-shape",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add priority: 'standard' | 'express' to the Shipment interface.",

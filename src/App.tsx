@@ -9,7 +9,7 @@ export default function App() {
         {shipments.map(shipment => (
           <li key={shipment.id}>
             <strong>{shipment.id}</strong> {shipment.customer}: {shipment.pallets} pallets, {shipment.status}
-            {/* TODO: show the priority */}
+            <span> · {shipment.priority}</span>
           </li>
         ))}
       </ul>
