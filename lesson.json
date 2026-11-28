@@ -1,6 +1,6 @@
 {
   "id": "04-01-counter-state",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Keep the value in Counter with useState.",

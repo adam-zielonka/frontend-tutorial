@@ -1,4 +1,4 @@
-# Counter with useState — start
+# Counter with useState — solution
 
 Keep the counter value in React state and wire the five buttons.
 
