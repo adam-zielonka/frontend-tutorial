@@ -1,9 +1,9 @@
 {
-  "id": "04-05-limit",
-  "variant": "solution",
+  "id": "04-06-delete",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Add the canAddMoreCounters getter and check it in addCounter.",
-    "Hide the + button when the limit is reached."
+    "Add removeCounter to Store.",
+    "Add an X button to Counter that calls it."
   ]
 }

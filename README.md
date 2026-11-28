@@ -1,6 +1,6 @@
-# Limit number of counters — solution
+# Action for deleting — start
 
-Stop at four counters with a computed getter.
+Remove a counter with a store action.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Add the canAddMoreCounters getter and check it in addCounter.
-- Hide the + button when the limit is reached.
+- Add removeCounter to Store.
+- Add an X button to Counter that calls it.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/05-limit) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-05-limit-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-05-limit-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/06-delete) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-06-delete-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-06-delete-solution-v6)
 
 ## All checkpoints
 
