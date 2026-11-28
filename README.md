@@ -1,6 +1,6 @@
-# Global store + action for adding — solution
+# Limit number of counters — start
 
-Keep a list of counters in a global Store and add counters with an action.
+Stop at four counters with a computed getter.
 
 ## Run
 
@@ -15,15 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Give each CounterStore an id and add a Store with counters and addCounter.
-- Pass each counter to Counter and add a + button.
-- Export observer(App).
+- Add the canAddMoreCounters getter and check it in addCounter.
+- Hide the + button when the limit is reached.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/04-global-store) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-04-global-store-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-04-global-store-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/05-limit) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-05-limit-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-05-limit-solution-v6)
 
 ## All checkpoints
 

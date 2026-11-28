@@ -1,10 +1,9 @@
 {
-  "id": "04-04-global-store",
-  "variant": "solution",
+  "id": "04-05-limit",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Give each CounterStore an id and add a Store with counters and addCounter.",
-    "Pass each counter to Counter and add a + button.",
-    "Export observer(App)."
+    "Add the canAddMoreCounters getter and check it in addCounter.",
+    "Hide the + button when the limit is reached."
   ]
 }
