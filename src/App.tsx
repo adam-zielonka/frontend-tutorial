@@ -1,27 +1,18 @@
-import { observer } from 'mobx-react-lite';
-import { store } from './Store';
+import { useState } from 'react';
 import './styles.css';
 
-function App() {
-  const { ramps, status, error, init } = store;
+export default function App() {
+  const [loaded, setLoaded] = useState(0);
 
-  return <div className="App">
-    <header className="Header">
-      <h1>ShippingBoard Lite</h1>
-    </header>
-    {status === 'loading' && <p className="Message">Loading ramps…</p>}
-    {status === 'error' && <p className="Message" role="alert">
-      Could not load the ramps. {error}
-      <button onClick={init}>Retry</button>
-    </p>}
-    <main className="Content">
-      {ramps.map(ramp => (
-        <section key={ramp.id} className="Ramp">
-          <header>{ramp.description}</header>
-        </section>
-      ))}
+  return (
+    <main>
+      <h1>Shipment loading</h1>
+      <section>
+        <p>{loaded} / 10 pallets loaded</p>
+        <button onClick={() => setLoaded(loaded + 1)}>
+          Load pallet
+        </button>
+      </section>
     </main>
-  </div>;
+  );
 }
-
-export default observer(App);

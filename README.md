@@ -1,6 +1,6 @@
-# Fixing store — solution
+# Swap in a UI5 Button — start
 
-Let the store remember whether the ramps are loading or failed, and let the user retry.
+Replace the native button with a UI5 Button inside a ThemeProvider.
 
 ## Run
 
@@ -15,15 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Add status and error to Store and set them in init.
-- Wrap the changes after await in runInAction.
-- In App, show the loading message, and the error with a Retry button that calls init.
+- Import ThemeProvider and Button from @ui5/webcomponents-react.
+- Wrap everything App returns in ThemeProvider.
+- Replace <button> with <Button> and keep its onClick.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/07-fetch/03-store) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-03-store-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-03-store-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/08-ui5/01-provider-and-button) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-01-provider-and-button-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-01-provider-and-button-solution-v6)
 
 ## All checkpoints
 
