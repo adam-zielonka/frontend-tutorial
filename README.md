@@ -1,6 +1,6 @@
-# Sum of all counters — solution
+# Value to input — start
 
-Show the sum of all counters with a computed getter.
+Let users type the value, and reach the store from the browser console.
 
 ## Run
 
@@ -15,14 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Add the sum getter to Store.
-- Show the sum above the counters.
+- Add setValue to CounterStore.
+- Replace the output with an input.
+- Put store on window.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/07-sum) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-07-sum-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-07-sum-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/08-value-to-input) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-08-value-to-input-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-08-value-to-input-solution-v6)
 
 ## All checkpoints
 
