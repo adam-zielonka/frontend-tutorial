@@ -1,6 +1,6 @@
-# Reaction (Bonus) — solution
+# Autorun (Bonus) — start
 
-Keep the counters in the URL with a reaction.
+Keep the counters in localStorage with autorun.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Let CounterStore start with a value; add asString and fromString to Store.
-- Read the value parameter once, then update it with reaction.
+- Fall back to localStorage when the URL has no value.
+- Save the counters with autorun.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/09-reaction) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-09-reaction-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-09-reaction-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/10-autorun) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-10-autorun-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-10-autorun-solution-v6)
 
 ## All checkpoints
 

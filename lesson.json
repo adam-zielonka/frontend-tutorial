@@ -1,9 +1,9 @@
 {
-  "id": "04-09-reaction",
-  "variant": "solution",
+  "id": "04-10-autorun",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Let CounterStore start with a value; add asString and fromString to Store.",
-    "Read the value parameter once, then update it with reaction."
+    "Fall back to localStorage when the URL has no value.",
+    "Save the counters with autorun."
   ]
 }
