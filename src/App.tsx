@@ -21,6 +21,9 @@ const Counter = observer(({ counter }: Props) => {
 
 function App() {
   return <main className="app">
+    <div className="total">
+      <output>{store.sum}</output>
+    </div>
     {store.counters.map(counter => (
       <Counter key={counter.id} counter={counter} />
     ))}

@@ -30,6 +30,10 @@ export class Store {
     return this.counters.length < 4;
   }
 
+  get sum(): number {
+    return this.counters.reduce((sum, c) => sum + c.value, 0);
+  }
+
   addCounter = () => {
     if (!this.canAddMoreCounters) return;
     this.counters.push(new CounterStore());

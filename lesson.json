@@ -1,6 +1,6 @@
 {
   "id": "04-07-sum",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add the sum getter to Store.",

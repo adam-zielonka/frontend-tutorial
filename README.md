@@ -1,4 +1,4 @@
-# Sum of all counters — start
+# Sum of all counters — solution
 
 Show the sum of all counters with a computed getter.
 
