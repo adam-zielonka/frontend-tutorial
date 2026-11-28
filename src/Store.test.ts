@@ -14,11 +14,44 @@ describe('CounterStore', () => {
     expect(counter.value).toBe(43);
   });
 
-  test.todo('ignore invalid input');
-  test.todo('reset');
+  test('ignore invalid input', () => {
+    const counter = new CounterStore(5);
+    counter.setValue('abc');
+    expect(counter.value).toBe(5);
+    counter.setValue('-');
+    expect(counter.value).toBe(5);
+  });
+
+  test('reset', () => {
+    const counter = new CounterStore(100);
+    counter.reset();
+    expect(counter.value).toBe(0);
+  });
 });
 
 describe('Store', () => {
-  test.todo('new store');
-  test.todo('add and remove counters');
+  test('new store', () => {
+    const store = new Store();
+    expect(store.counters).toHaveLength(1);
+    expect(store.sum).toBe(0);
+    expect(store.canAddMoreCounters).toBe(true);
+  });
+
+  test('add and remove counters', () => {
+    const store = new Store();
+    store.addCounter();
+    store.addCounter();
+    store.addCounter();
+    expect(store.counters).toHaveLength(4);
+    expect(store.canAddMoreCounters).toBe(false);
+
+    store.addCounter();
+    expect(store.counters).toHaveLength(4);
+
+    const first = store.counters[0];
+    store.removeCounter(first);
+    expect(store.counters).toHaveLength(3);
+    expect(store.counters).not.toContain(first);
+    expect(store.canAddMoreCounters).toBe(true);
+  });
 });

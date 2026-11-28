@@ -1,6 +1,6 @@
 {
   "id": "06-02-your-turn",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "CounterStore: ignore invalid input, reset.",

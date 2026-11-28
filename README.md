@@ -1,4 +1,4 @@
-# Your turn — start
+# Your turn — solution
 
 Test invalid input, reset, a new Store, and adding and removing counters with the limit.
 
