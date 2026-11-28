@@ -1,18 +1,47 @@
-import { shipments } from './shipments';
-import './styles.css';
+import { useState } from 'react'
+// This is how you can import assets
+import reactLogo from './assets/react.svg'
+import './App.css'
 
-export default function App() {
+function App() {
+  // Hook for keeping the state of the app
+  const [count, setCount] = useState(0)
+
   return (
-    <main>
-      <h1>Shipments</h1>
-      <ul>
-        {shipments.map(shipment => (
-          <li key={shipment.id}>
-            <strong>{shipment.id}</strong> {shipment.customer}: {shipment.pallets} pallets, {shipment.status}
-            <span> · {shipment.priority}</span>
+    <>
+      <section id="center">
+        <img src={reactLogo} className="logo" alt="React logo" />
+        <h1>Get started</h1>
+        <p>
+          Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+        </p>
+        <button
+          type="button"
+          className="counter"
+          onClick={() => setCount((count) => count + 1)}
+        >
+          Count is {count}
+        </button>
+      </section>
+
+      <section id="next-steps">
+        <h2>Documentation</h2>
+        <p>Your questions, answered</p>
+        <ul>
+          <li>
+            <a href="https://vite.dev/" target="_blank">
+              Explore Vite
+            </a>
           </li>
-        ))}
-      </ul>
-    </main>
-  );
+          <li>
+            <a href="https://react.dev/" target="_blank">
+              Learn more
+            </a>
+          </li>
+        </ul>
+      </section>
+    </>
+  )
 }
+
+export default App
