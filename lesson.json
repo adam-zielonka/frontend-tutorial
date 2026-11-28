@@ -1,9 +1,9 @@
 {
-  "id": "04-02-first-spell",
-  "variant": "solution",
+  "id": "04-03-second-spell",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Write CounterStore with makeAutoObservable, add (with a console.log of the value) and reset, and export store.",
-    "Use store in Counter instead of useState."
+    "Wrap Counter in observer from mobx-react-lite.",
+    "Delete the console.log from add."
   ]
 }

@@ -1,6 +1,6 @@
-# Create store + first spell — solution
+# Second spell: observer — start
 
-Move the value into a MobX store outside React and use it in Counter.
+Wrap Counter in observer so React renders the new value.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Write CounterStore with makeAutoObservable, add (with a console.log of the value) and reset, and export store.
-- Use store in Counter instead of useState.
+- Wrap Counter in observer from mobx-react-lite.
+- Delete the console.log from add.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/02-first-spell) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-02-first-spell-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-02-first-spell-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/03-second-spell) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-03-second-spell-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-03-second-spell-solution-v6)
 
 ## All checkpoints
 
