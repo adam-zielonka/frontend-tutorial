@@ -1,6 +1,6 @@
-# Swap in a UI5 Button — solution
+# Add an icon and a design — start
 
-Replace the native button with a UI5 Button inside a ThemeProvider.
+Give Load pallet an icon and the Emphasized design, and add a Reset button.
 
 ## Run
 
@@ -15,15 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Import ThemeProvider and Button from @ui5/webcomponents-react.
-- Wrap everything App returns in ThemeProvider.
-- Replace <button> with <Button> and keep its onClick.
+- Import the add and refresh icons from @ui5/webcomponents-icons/dist.
+- Add icon="add" and design="Emphasized" to Load pallet.
+- Add a Reset button with icon="refresh" that sets loaded back to 0.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/08-ui5/01-provider-and-button) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-01-provider-and-button-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-01-provider-and-button-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/08-ui5/02-icon-and-design) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-02-icon-and-design-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-02-icon-and-design-solution-v6)
 
 ## All checkpoints
 

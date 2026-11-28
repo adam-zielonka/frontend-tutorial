@@ -1,10 +1,10 @@
 {
-  "id": "08-01-provider-and-button",
-  "variant": "solution",
+  "id": "08-02-icon-and-design",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Import ThemeProvider and Button from @ui5/webcomponents-react.",
-    "Wrap everything App returns in ThemeProvider.",
-    "Replace <button> with <Button> and keep its onClick."
+    "Import the add and refresh icons from @ui5/webcomponents-icons/dist.",
+    "Add icon=\"add\" and design=\"Emphasized\" to Load pallet.",
+    "Add a Reset button with icon=\"refresh\" that sets loaded back to 0."
   ]
 }
