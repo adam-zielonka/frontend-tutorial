@@ -26,7 +26,12 @@ export class Store {
     makeAutoObservable(this);
   }
 
+  get canAddMoreCounters(): boolean {
+    return this.counters.length < 4;
+  }
+
   addCounter = () => {
+    if (!this.canAddMoreCounters) return;
     this.counters.push(new CounterStore());
   };
 }

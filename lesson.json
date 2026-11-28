@@ -1,6 +1,6 @@
 {
   "id": "04-05-limit",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add the canAddMoreCounters getter and check it in addCounter.",

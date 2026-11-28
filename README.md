@@ -1,4 +1,4 @@
-# Limit number of counters — start
+# Limit number of counters — solution
 
 Stop at four counters with a computed getter.
 

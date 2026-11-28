@@ -22,7 +22,9 @@ function App() {
     {store.counters.map(counter => (
       <Counter key={counter.id} counter={counter} />
     ))}
-    <button onClick={store.addCounter}>+</button>
+    {store.canAddMoreCounters && (
+      <button onClick={store.addCounter}>+</button>
+    )}
   </main>;
 }
 
