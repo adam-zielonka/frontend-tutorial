@@ -1,6 +1,6 @@
-# Second spell: observer — solution
+# Global store + action for adding — start
 
-Wrap Counter in observer so React renders the new value.
+Keep a list of counters in a global Store and add counters with an action.
 
 ## Run
 
@@ -15,14 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Wrap Counter in observer from mobx-react-lite.
-- Delete the console.log from add.
+- Give each CounterStore an id and add a Store with counters and addCounter.
+- Pass each counter to Counter and add a + button.
+- Export observer(App).
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/03-second-spell) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-03-second-spell-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-03-second-spell-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/04-global-store) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-04-global-store-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-04-global-store-solution-v6)
 
 ## All checkpoints
 
