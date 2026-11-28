@@ -9,7 +9,6 @@ export class CounterStore {
 
   add = (value: number) => {
     this.value += value;
-    console.log(this.value);
   };
 
   reset = () => {

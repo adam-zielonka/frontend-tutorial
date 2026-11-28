@@ -1,4 +1,4 @@
-# Second spell: observer — start
+# Second spell: observer — solution
 
 Wrap Counter in observer so React renders the new value.
 
