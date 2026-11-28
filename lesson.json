@@ -1,6 +1,6 @@
 {
   "id": "04-02-first-spell",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Write CounterStore with makeAutoObservable, add (with a console.log of the value) and reset, and export store.",

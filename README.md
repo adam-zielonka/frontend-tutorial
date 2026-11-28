@@ -1,4 +1,4 @@
-# Create store + first spell — start
+# Create store + first spell — solution
 
 Move the value into a MobX store outside React and use it in Counter.
 

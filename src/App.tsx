@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { store } from './Store';
 import './styles.css';
 
 function Counter() {
-  const [value, setValue] = useState(0);
+  const { value, add, reset } = store;
 
   return <div className="counter">
     <output>{value}</output>
-    <button onClick={() => setValue(value - 100)}>-100</button>
-    <button onClick={() => setValue(value - 1)}>-1</button>
-    <button onClick={() => setValue(0)}>0</button>
-    <button onClick={() => setValue(value + 1)}>+1</button>
-    <button onClick={() => setValue(value + 100)}>+100</button>
+    <button onClick={() => add(-100)}>-100</button>
+    <button onClick={() => add(-1)}>-1</button>
+    <button onClick={() => reset()}>0</button>
+    <button onClick={() => add(1)}>+1</button>
+    <button onClick={() => add(100)}>+100</button>
   </div>;
 }
 
