@@ -1,6 +1,6 @@
-# Value to input — solution
+# Reaction (Bonus) — start
 
-Let users type the value, and reach the store from the browser console.
+Keep the counters in the URL with a reaction.
 
 ## Run
 
@@ -15,15 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Add setValue to CounterStore.
-- Replace the output with an input.
-- Put store on window.
+- Let CounterStore start with a value; add asString and fromString to Store.
+- Read the value parameter once, then update it with reaction.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/08-value-to-input) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-08-value-to-input-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-08-value-to-input-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/09-reaction) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-09-reaction-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-09-reaction-solution-v6)
 
 ## All checkpoints
 

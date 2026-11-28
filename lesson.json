@@ -1,10 +1,9 @@
 {
-  "id": "04-08-value-to-input",
-  "variant": "solution",
+  "id": "04-09-reaction",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Add setValue to CounterStore.",
-    "Replace the output with an input.",
-    "Put store on window."
+    "Let CounterStore start with a value; add asString and fromString to Store.",
+    "Read the value parameter once, then update it with reaction."
   ]
 }
