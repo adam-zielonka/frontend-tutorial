@@ -1,6 +1,6 @@
 {
   "id": "08-01-provider-and-button",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Import ThemeProvider and Button from @ui5/webcomponents-react.",

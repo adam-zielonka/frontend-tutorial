@@ -1,4 +1,4 @@
-# Swap in a UI5 Button — start
+# Swap in a UI5 Button — solution
 
 Replace the native button with a UI5 Button inside a ThemeProvider.
 
