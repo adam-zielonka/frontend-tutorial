@@ -31,9 +31,9 @@ export default function BrowserWindow({
     <div className={clsx(styles.browserWindow, className)} style={{...style, minHeight}}>
       <div className={styles.browserWindowHeader}>
         <div className={styles.buttons}>
-          <span className={styles.dot} style={{background: '#f25f58'}} />
-          <span className={styles.dot} style={{background: '#fbbe3c'}} />
-          <span className={styles.dot} style={{background: '#58cb42'}} />
+          <span className={styles.dot} />
+          <span className={styles.dot} />
+          <span className={styles.dot} />
         </div>
         <div className={clsx(styles.browserWindowAddressBar, 'text--truncate')}>
           {url}

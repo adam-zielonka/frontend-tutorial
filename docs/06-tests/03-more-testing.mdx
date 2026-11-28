@@ -2,6 +2,7 @@
 title: "6.3. More testing (Bonus)"
 slug: /06-tests/03-more-testing
 sidebar_position: 3
+course_drawing: test-kinds
 ---
 
 ## In your own project
@@ -54,7 +55,7 @@ pnpm add -D @vitest/coverage-v8
 pnpm test-coverage
 ```
 
-A high number doesn't mean the tests check the right things, but a file at 0% tells you where to look.
+A high number doesn't mean the tests check the right things, but a low one tells you where to look. By default the report lists only the files your tests load; to see the others at 0%, add `coverage: { include: ['src/**'] }` to `test`.
 
 ## End-to-end testing
 

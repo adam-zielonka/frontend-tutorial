@@ -2,12 +2,14 @@
 title: "5.8. Ramp status and quantity in details"
 slug: /05-shippingboard/08-details-occupancy
 sidebar_position: 8
-course_illustration: "/course/shippingboard/08-finished-board.jpeg"
+course_illustration: "/course/shippingboard/08-details-after@2x.png"
 course_illustration_frame: browser
-course_illustration_url: "localhost:5173"
-course_illustration_alt: "The finished dashboard: A, F and G empty and striped, B green with 0007701, C and D yellow, E red with 0007707 and 0007708."
-course_illustration_description: "The finished dashboard."
+course_illustration_url: "localhost:5173/?loading=0007703"
+course_illustration_alt: "The same dialog for 0007703 after the change: B with 1, D with 3 and E with 2 are red, C with 2 is blue, and the empty A, F and G stay neutral."
+course_illustration_description: "Now the dialog shows which ramps are busy."
 ---
+
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 When you move a loading in the details dialog, it helps to see which ramps are already busy. The ramp can count its loadings:
 
@@ -40,7 +42,8 @@ In `Details.tsx`, replace the `intent` of the ramp buttons and add the number:
 
 Every ramp with loadings shows how many it has. The loading's own ramp is blue, other busy ramps are red, and empty ones stay neutral:
 
-![Ramp buttons for loading 0007703: A neutral, B red with 1, C blue with 2, D red with 3, E red with 2, F and G neutral, then the empty-set button.](/course/shippingboard/08-ramp-buttons.jpeg)
+<img src={useBaseUrl('/course/shippingboard/08-ramp-buttons@2x.png')} width="302" height="75"
+  alt="Ramp buttons for loading 0007703: A neutral, B red with 1, C blue with 2, D red with 3, E red with 2, F and G neutral, then the empty-set button." />
 
 And that's the job done. All the logic we added lives in the stores: the view in `UI`, and the loadings, status and quantity in `Ramp`. The components only show it.
 

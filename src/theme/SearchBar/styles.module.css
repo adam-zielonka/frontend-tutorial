@@ -6,25 +6,36 @@
   scroll-padding-block: 12px;
 }
 .search :global([role='listbox'] [role='option'][aria-selected='true']) {
-  box-shadow: inset 3px 0 0 var(--search-local-hit-active-color);
+  box-shadow: inset 3px 0 0 var(--ft-accent);
 }
+/* A text field keeps a 3:1 edge (labelled buttons may stay quieter); the plugin adds the accent outline on focus. */
+.search :global(.navbar__search-input) {box-shadow: inset 0 0 0 1px var(--ft-field);}
+/* The plugin's own class names are hashed; target its markup instead (the Ctrl K hint, matched words in a hit).
+   The mark rule carries contrast: the plugin colours marks with --search-local-highlight-color, which custom.css
+   sets to the selected hit's wash. */
+.search :global(.navbar__search kbd) {background: var(--ft-bg); border-color: var(--ft-control); box-shadow: none; color: var(--ft-muted);}
+.search :global([role='listbox'] [role='option'] mark) {color: var(--ft-accent); font-weight: 600;}
 .search :global(.navbar__search > button) {
   width: 32px;
   height: 32px;
   right: .25rem;
-  color: var(--ifm-navbar-search-input-color);
+  color: var(--ft-ink);
   border-radius: 50%;
   cursor: pointer;
 }
 .search :global(.navbar__search > button:focus-visible),
 .search :global([role='listbox'] a:focus-visible) {
-  outline: 2px solid var(--ifm-color-primary);
+  outline: 2px solid var(--ft-accent);
   outline-offset: 2px;
 }
 @media (max-width: 999px) {
   /* The narrow field has no room for the Ctrl K hint; it would cover the placeholder. */
-  .search :global([class*='searchHintContainer']) {display: none;}
+  .search :global(.navbar__search kbd) {display: none;}
   .search :global(.navbar__search-input) {height: 44px;}
   .search :global(.navbar__search > button) {width: 40px; height: 40px;}
   .search :global(.navbar__search-input:focus) {padding-right: 2.75rem;}
+}
+@media (max-width: 576px) {
+  /* Here the plugin collapses the field to an icon like its neighbours, so no text-field ring until it opens. */
+  .search :global(.navbar__search-input:not(:focus)) {box-shadow: none;}
 }

@@ -8,8 +8,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  color: var(--ifm-font-color-base);
-  background: var(--studio-surface, var(--ifm-background-surface-color));
+  color: var(--ft-ink);
+  background: var(--ft-bg);
   font-family: var(--ifm-font-family-base);
   font-size: .8125rem;
   line-height: 1.4;
@@ -21,7 +21,7 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--ft-muted);
   font-size: .75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -32,9 +32,9 @@
   flex-basis: 100%;
   margin: 0 0 .4rem .5rem;
   padding: .35rem .5rem;
-  border-left: 3px solid var(--ifm-color-danger);
-  background: var(--ifm-color-emphasis-100);
-  color: var(--ifm-font-color-base);
+  border-left: 3px solid var(--ft-danger);
+  background: var(--ft-danger-wash);
+  color: var(--ft-ink);
   white-space: normal;
 }
 
@@ -98,6 +98,26 @@
   max-height: none;
 }
 
+/* CodeMirror and the preview frame hide their own focus; frame the pane that has it. An overlay, because the
+   editor's layers paint over an outline; the preview's focus is set by Workspace, as a cross-origin frame never
+   matches :focus. */
+.pane :global(.sp-code-editor):focus-within::after, .pane[data-frame-focus] :global(.sp-preview-container)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 201; /* above CodeMirror's sticky gutter */
+  pointer-events: none;
+}
+/* The toolbar's bottom rule turns accent while the editor has focus (styles.module.css), so a 1px top edge here
+   joins it into one 2px edge that meets the active tab's underline, instead of a striped accent/grey/accent rule. */
+.pane :global(.sp-code-editor):focus-within::after {border: 2px solid var(--ft-accent); border-top-width: 1px;}
+/* The preview shows the learner's page, often white: a --ft-bg line inside the accent keeps the frame 3:1 over it
+   (the dark accent alone is 1.82:1 on white). */
+.pane[data-frame-focus] :global(.sp-preview-container)::after {box-shadow: inset 0 0 0 2px var(--ft-accent), inset 0 0 0 4px var(--ft-bg);}
+/* Code selection is the solid accent, here and in the reading pane's code blocks (custom.css): the reading pane's
+   prose wash would vanish on the active line (1.06:1 in light, 1.03:1 in dark). Covers the read-only <pre> too. */
+.pane :global(.sp-code-editor) ::selection {background: var(--ft-accent-solid); color: var(--ft-on-solid);}
+
 /* Same quiet button as the toolbar; it sits beside Sandpack's refresh button. */
 .consoleToggle {
   min-height: 28px;
@@ -111,8 +131,8 @@
   z-index: 4;
   flex: 0 0 9px;
   width: 100%;
-  background: var(--ifm-color-emphasis-100);
-  border-block: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ft-subtle);
+  border-block: 1px solid var(--ft-border);
   cursor: row-resize;
   touch-action: none;
   user-select: none;
@@ -123,16 +143,26 @@
   width: 2rem;
   height: 3px;
   border-radius: 2px;
-  background: var(--ifm-color-emphasis-400);
+  background: var(--ft-faint);
 }
 
-.separator:hover::after, .separator:focus-visible::after {
-  background: var(--ifm-color-primary);
+/* Hover is a quiet wash; keyboard focus fills the whole strip with the accent and cuts the grip out of it. */
+.separator:hover {
+  background: var(--ft-accent-wash);
+}
+
+.separator:hover::after {
+  background: var(--ft-accent);
 }
 
 .separator:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
-  outline-offset: -2px;
+  background: var(--ft-accent);
+  border-color: var(--ft-accent);
+  outline: 0;
+}
+
+.separator:focus-visible::after {
+  background: var(--ft-bg);
 }
 
 .dragShield {
@@ -149,8 +179,8 @@
   flex: 0 0 45%;
   min-height: 8rem;
   overflow: hidden;
-  border-top: 1px solid var(--ifm-color-emphasis-300);
-  background: var(--studio-surface, var(--ifm-background-surface-color));
+  border-top: 1px solid var(--ft-border);
+  background: var(--ft-bg);
 }
 
 .drawerHeading {
@@ -160,7 +190,7 @@
   justify-content: space-between;
   gap: .375rem;
   padding: .3rem .5rem .3rem .75rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  border-bottom: 1px solid var(--ft-border);
   font-size: .75rem;
   font-weight: 600;
 }

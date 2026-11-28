@@ -8,6 +8,7 @@ import {lessons, validateLessons, projectFiles, writeProject, tagFor} from './co
 import {readDraft, writeDraft, draftKey, previousDraft} from '../src/components/LessonExercise/drafts.ts';
 import {lessonFile, snippetSelection} from '../src/lib/lessonCode.ts';
 import {runSuite} from '../src/lib/browser-tests/suite.mjs';
+import {locateSyntaxError} from '../src/lib/browser-tests/syntax.ts';
 const lesson = () => structuredClone(lessons[0]);
 const storage = () => {const map = new Map(); return {getItem: k => map.get(k) ?? null, setItem: (k,v) => map.set(k,v)};};
 
@@ -80,15 +81,34 @@ test('the browser simulator runs each counter checkpoint, including edited asser
     for (const [files, passed] of [[step.files, [0, 2][index]], [step.solution, [2, 6][index]]]) {
       const report = await runSuite(files);
       assert.equal(report.filter(test => test.status === 'passed').length, passed);
-      assert.equal(report.filter(test => test.status === 'pending').length, 6 - passed);
+      assert.equal(report.filter(test => test.status === 'todo').length, 6 - passed);
     }
   }
   // 6.1 starts red: a new counter is expected to be 1.
   const edited = {...steps[0].solution};
   edited['/Store.test.ts'] = edited['/Store.test.ts'].replace('toBe(0)', 'toBe(1)');
-  assert.match((await runSuite(edited)).find(test => test.status === 'failed').message, /Expected 1, received 0/);
+  const failure = (await runSuite(edited)).find(test => test.status === 'failed');
+  assert.match(failure.message, /Expected 1, received 0/);
+  // The panel shows the values, the failing line and the describe group.
+  assert.deepEqual([failure.expected, failure.received, failure.line, failure.groups, failure.title],
+    ['1', '0', 7, ['CounterStore'], 'new counter']);
+  const two = {...steps[1].solution};
+  two['/Store.test.ts'] = two['/Store.test.ts'].replace('counter.reset();\n    expect(counter.value).toBe(0);', 'counter.reset();\n    expect(counter.value).toBe(1);')
+    .replace('expect(store.counters).toHaveLength(3);', 'expect(store.counters).toHaveLength(4);');
+  assert.deepEqual((await runSuite(two)).filter(test => test.status === 'failed').map(test => [test.line, test.expected, test.received]),
+    [[28, '1', '0'], [53, 'length 4', 'length 3']]);
   edited['/Store.test.ts'] = 'describe(';
-  await assert.rejects(runSuite(edited), /Store.test.ts/);
+  await assert.rejects(runSuite(edited), error => /Store.test.ts/.test(error.message) && error.syntax?.file === '/Store.test.ts');
+  // The transform blames the enclosing arrow function; the locator finds the real line.
+  const broken = steps[1].solution['/Store.test.ts'].replace('counter.add(1);', 'counter.add(1;');
+  const solved = steps[1].solution['/Store.test.ts'];
+  assert.deepEqual(locateSyntaxError(broken), {line: 13, column: 16, kind: 'unclosed', char: '('});
+  assert.deepEqual(locateSyntaxError(solved.replace('counter.add(1);', 'counter.add(1));')), {line: 13, column: 19, kind: 'extra', char: ')'});
+  assert.deepEqual(locateSyntaxError(solved.replace("setValue('abc')", "setValue('abc)")), {line: 19, column: 22, kind: 'string', char: "'"});
+  assert.equal(locateSyntaxError(solved), undefined);
+  // A file that throws while loading names its line too.
+  const loading = {...steps[1].solution, '/Store.test.ts': solved.replace("describe('Store'", "missing();\ndescribe('Store'")};
+  await assert.rejects(runSuite(loading), error => error.runtime?.line === 32 && /missing is not defined/.test(error.runtime.message));
 });
 
 test('the browser simulator covers common Vitest APIs and names the ones it lacks', async () => {

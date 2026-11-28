@@ -1,5 +1,20 @@
-export type CaseResult = {name: string; status: 'passed' | 'failed' | 'pending'; message?: string};
-export type TestReport = {results: CaseResult[]} | {error: string};
+export type CaseResult = {
+  /** "CounterStore › reset": the describe names and the test name. */
+  name: string; title: string; groups: string[];
+  status: 'passed' | 'failed' | 'todo';
+  message?: string;
+  /** Formatted values of a failed toBe, toEqual or toHaveLength. */
+  expected?: string; received?: string;
+  /** The line of Store.test.ts that threw, when the stack names it. */
+  line?: number;
+};
+export type TestReport = {results: CaseResult[]} | {
+  error: string;
+  /** The file could not be read (transform failed). */
+  syntax?: {file: string};
+  /** The file threw while loading, before any test ran. */
+  runtime?: {file: string; message: string; line?: number};
+};
 
 // The sandbox document is inline, so no static .html URL can be redirected away
 // (docusaurus serve rewrites *.html to clean URLs without the base path).

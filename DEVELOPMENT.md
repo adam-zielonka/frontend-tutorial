@@ -51,10 +51,22 @@ still owns MDX, routing and search. Exercise pages show the editor and live prev
 on the right; the other pages show an illustration there:
 
 - the chapter drawing from `CourseIllustration` (home page and chapter introductions),
+- a drawing of the page's own, named with `course_drawing` (`help`, `test-kinds`),
 - or the page's own `course_illustration` (with `course_illustration_alt` and an
   optional one-line `course_illustration_description`). Add
   `course_illustration_frame: browser` and an optional `course_illustration_url` to
   show a screenshot inside a browser window.
+
+Every label in a drawing must match the page it sits next to: names, numbers and
+the order of steps. The drawing and screenshots fit the pane's height; Enlarge
+appears only when the text would be too small to read.
+
+Capture screenshots the way the learner will see them: one window width for a
+series (chapter 5 uses 1010 CSS px), device scale factor 2, saved as `name@2x.png`
+(the `@2x` suffix makes the page show it at half size), and a crop tight around what
+the step changes. Headless Chromium on a server often has no UI fonts and falls back
+to serif; load real fonts (for example Roboto, which Blueprint's stack reaches)
+before capturing, and check that no text is serif.
 
 The studio mounts one `CodeWorkspace`. Keep its chrome calm: one toolbar row, the
 rarely used actions (download, work locally, online editor, reset, help) in the
@@ -69,16 +81,35 @@ Both support keyboard resizing. Use `min-height: 0` through the flex ancestors a
 dynamic viewport height. When changing the layout, check desktop, 375px portrait,
 short landscape, panel toggles, the Solution toggle, the tools menu, navigation, the
 Lessons dropdown (toggle, outside click, Escape returns focus to the trigger, Tab
-departure) and heading links. Dropdown surfaces must be opaque in both themes:
-Infima's light `--ifm-background-color` is transparent, so use `--studio-surface`.
+departure) and heading links. Dropdown surfaces must be opaque and edged in both
+themes: use `--ft-raised` with the `--ft-rule` border and `--ft-shadow-pop`.
 
-Search uses the plugin's CSS variables. Its theme wrapper keeps the clear button
-labelled, bounds the popup to the visual viewport (including the on-screen
-keyboard) and keeps keyboard-selected results in view; keep these fixes in the
-wrapper. Search and anchor navigation must reveal the reading pane even when Code or
-Preview is open. `editorThemes.ts` and the Prism configuration define readable light
-and dark syntax colors; keep the theme objects stable to preserve drafts. Check
-contrast with the [WCAG text contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+Search uses the plugin's CSS variables; `custom.css` also themes the full results
+page (`/search`). The search theme wrapper keeps the clear button labelled, bounds
+the popup to the visual viewport (including the on-screen keyboard) and keeps
+keyboard-selected results in view; keep these fixes in the wrapper. Search and anchor navigation must reveal the reading pane even when Code or
+Preview is open.
+
+Colours live in `src/css/custom.css` as `--ft-*` tokens for light and dark; the same
+file maps Infima, Docusaurus and the search plugin onto them. Components use the
+tokens, never raw colours (only Sandpack's `surface1` in `editorThemes.ts` stays a
+literal, because Sandpack parses it). There is one accent, the purple. Amber means
+"look here" (a drawing's focal box, a user action such as Retry) and also marks
+warnings and work in progress (the progress bars in the chapter 5 and 8 drawings).
+Green and red mean pass or done and fail or error, with the same values in the test
+panel, the drawings, the editor and the copy tick; in a diff they mark inserted and
+deleted lines. Selected prose gets the accent wash; selected code, in the reading
+pane and the editor, gets the solid accent, which stays visible on a highlighted or
+active line. The reading pane and the editor share one syntax palette: keywords,
+the names you call or declare, and values get a colour; members, attributes and
+punctuation stay ink; comments are muted italic. The Prism
+theme in `docusaurus.config.ts` sets only the plain colours, `custom.css` colours the
+tokens, and `src/theme/prism-include-languages.ts` makes Prism read method
+declarations the way the editor does. Keep the `editorThemes.ts` objects stable to
+preserve drafts. Check contrast in both themes against
+[WCAG AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html): 4.5:1
+for text, including every code token on the code background and on a highlighted
+line, and 3:1 for text-field edges, focus indicators and graphics that carry meaning.
 
 ## Exercises
 

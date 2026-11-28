@@ -1,6 +1,10 @@
-import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+
+// One code theme for both colour modes: only the plain colours, as --ft-* variables from src/css/custom.css,
+// which switch with the theme. Tokens get no inline style, so the class rules in custom.css colour them
+// with the same roles as the editor.
+const codeTheme = {plain: {color: 'var(--ft-code-plain)', backgroundColor: 'var(--ft-code-bg)'}, styles: []};
 
 const config: Config = {
   title: "Frontend tutorial",
@@ -66,22 +70,13 @@ const config: Config = {
     //   id: "workinprogress",
     //   content: "This tutorial is work in progress. Please be patient. Some mistakes may occur." +
     //     " Final result can be different than presented here.",
-    //   backgroundColor: "#4a1790",
-    //   textColor: "#d5b1ff",
+    //   backgroundColor: "var(--ft-accent-solid)",
+    //   textColor: "var(--ft-on-solid)",
     //   isCloseable: false,
     // },
     prism: {
-      theme: {...prismThemes.github, styles: [...prismThemes.github.styles,
-        {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#596575'}},
-        {types: ['boolean', 'number', 'constant', 'property', 'symbol', 'variable', 'regex', 'inserted'], style: {color: '#086b68'}},
-        {types: ['atrule', 'attr-name'], style: {color: '#005f87'}},
-        {types: ['function', 'deleted', 'tag'], style: {color: '#b42346'}},
-        {types: ['string', 'attr-value'], style: {color: '#b31159'}},
-        {types: ['namespace'], style: {opacity: 1}},
-      ]},
-      darkTheme: {...prismThemes.dracula, styles: [...prismThemes.dracula.styles,
-        {types: ['comment'], style: {color: '#a7b4d2'}},
-      ]},
+      theme: codeTheme,
+      darkTheme: codeTheme,
     },
   } satisfies Preset.ThemeConfig,
 };

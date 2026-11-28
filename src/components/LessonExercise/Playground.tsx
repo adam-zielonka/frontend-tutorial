@@ -120,10 +120,12 @@ function Workspace({lesson, view, solution, slots}: {lesson: Lesson; view: Playg
   const consoleId = `${id}-console`;
   const panes = useRef<HTMLDivElement>(null);
   const codePane = useRef<HTMLElement>(null);
+  const previewPane = useRef<HTMLElement>(null);
   const editor = useRef<React.ComponentRef<typeof SandpackCodeEditor>>(null);
   const [split, setSplit] = useState(60);
   const [dragging, setDragging] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(false);
+  const [frameFocus, setFrameFocus] = useState(false);
   const drag = useRef<{handle: HTMLDivElement; pointerId: number; startY: number; startSplit: number; height: number} | null>(null);
   const consoleToggle = useRef<HTMLButtonElement>(null);
   const consoleClose = useRef<HTMLButtonElement>(null);
@@ -161,7 +163,12 @@ function Workspace({lesson, view, solution, slots}: {lesson: Lesson; view: Playg
         (slots.tabs?.querySelector<HTMLElement>('[aria-selected="true"] button') ?? codePane.current)?.focus();
         return;
       }
-      const selection = snippetSelection(cm.state.doc.toString(), request.snippet);
+      // A line number (from a failed test) wins: identical lines make a text search ambiguous.
+      const doc = cm.state.doc;
+      const line = request.line && request.line <= doc.lines ? doc.line(request.line) : undefined;
+      const selection = line
+        ? {anchor: line.from + (line.text.length - line.text.trimStart().length), head: line.to}
+        : snippetSelection(doc.toString(), request.snippet);
       if (selection) cm.dispatch({selection, scrollIntoView: true});
       cm.focus();
     });
@@ -199,6 +206,28 @@ function Workspace({lesson, view, solution, slots}: {lesson: Lesson; view: Playg
   useEffect(() => {
     if (consoleOpen) consoleClose.current?.focus();
   }, [consoleOpen]);
+
+  // Focus inside the cross-origin preview frame is invisible to CSS; the page sees it as the frame being active.
+  useEffect(() => {
+    let timer = 0;
+    const update = () => {
+      window.clearTimeout(timer);
+      // The active element changes after the window's blur event.
+      timer = window.setTimeout(() => {
+        const active = document.activeElement;
+        setFrameFocus(active instanceof HTMLIFrameElement && Boolean(previewPane.current?.contains(active)));
+      });
+    };
+    window.addEventListener('blur', update);
+    window.addEventListener('focus', update);
+    document.addEventListener('focusin', update);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('blur', update);
+      window.removeEventListener('focus', update);
+      document.removeEventListener('focusin', update);
+    };
+  }, []);
 
   function startResize(event: React.PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || view !== 'split' || !panes.current) return;
@@ -254,7 +283,7 @@ function Workspace({lesson, view, solution, slots}: {lesson: Lesson; view: Playg
           onPointerDown={startResize} onPointerMove={moveResize} onPointerUp={endResize}
           onPointerCancel={endResize} onLostPointerCapture={endResize} onKeyDown={resizeWithKeyboard}/>
         <span id={`${id}-resize-help`} className={styles.srOnly}>Use Arrow Up or Arrow Down to resize. Home minimizes code; End maximizes code.</span>
-        <section id={`${id}-preview`} className={styles.pane} hidden={view === 'code'}
+        <section ref={previewPane} id={`${id}-preview`} className={styles.pane} hidden={view === 'code'} data-frame-focus={frameFocus || undefined}
           style={{flexGrow: view === 'split' ? 100 - split : 1}} aria-label={tests ? 'Test results' : 'Live preview'}>
           {tests ? <TestPanel/> : <SandpackPreview showOpenInCodeSandbox={false} showRefreshButton
             showNavigator={lesson.showNavigator === true}

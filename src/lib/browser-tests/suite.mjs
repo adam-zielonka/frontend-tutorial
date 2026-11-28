@@ -61,25 +61,29 @@ function throwMatches(error, expected) {
 
 function matchers(actual, negated) {
   const not = negated ? ' not' : '';
-  function check(pass, message) {
-    if (pass === negated) throw Error(message);
+  // `values` lets the panel show Expected and Received side by side.
+  function check(pass, message, values) {
+    if (pass !== negated) return;
+    const error = Error(message);
+    if (values && !negated) Object.assign(error, values);
+    throw error;
   }
   return {
     toBe(expected) {
       check(Object.is(actual, expected), negated
         ? `Expected a value other than ${format(expected)}.`
-        : `Expected ${format(expected)}, received ${format(actual)}.`);
+        : `Expected ${format(expected)}, received ${format(actual)}.`, {expected: format(expected), received: format(actual)});
     },
     toEqual(expected) {
       check(equals(actual, expected), negated
         ? `Expected a value not equal to ${format(expected)}.`
-        : `Expected ${format(expected)}, received ${format(actual)}.`);
+        : `Expected ${format(expected)}, received ${format(actual)}.`, {expected: format(expected), received: format(actual)});
     },
     toHaveLength(expected) {
       const length = actual?.length;
       check(length === expected, negated
         ? `Expected a length other than ${expected}.`
-        : `Expected length ${expected}, received ${length}.`);
+        : `Expected length ${expected}, received ${length}.`, {expected: `length ${expected}`, received: `length ${length}`});
     },
     toContain(expected) {
       check(contains(actual, expected), `Expected ${format(actual)}${not} to contain ${format(expected)}.`);
@@ -106,6 +110,25 @@ function limited(target, kind) {
   });
 }
 
+// Lesson files run through new Function with a sourceURL, so a stack frame names the file
+// and line. The wrapper adds lines before the body; measure how many once.
+const wrapperLines = (() => {
+  try {
+    new Function('exports', 'require', 'throw Error();\n//# sourceURL=lesson-probe.js')();
+  } catch (error) {
+    const line = Number(/lesson-probe\.js:(\d+)/.exec(String(error?.stack))?.[1]);
+    if (line) return line - 1;
+  }
+  return undefined;
+})();
+
+/** The line in Store.test.ts that threw, or undefined when the stack does not say. */
+function failedLine(error) {
+  if (wrapperLines === undefined) return undefined;
+  const line = Number(/Store\.test\.ts:(\d+):\d+/.exec(String(error?.stack))?.[1]);
+  return line ? line - wrapperLines : undefined;
+}
+
 export async function runSuite(files) {
   const cases = [];
   const root = {name: '', hooks: {before: [], after: []}, parent: null};
@@ -119,7 +142,8 @@ export async function runSuite(files) {
     if (!pending && typeof body !== 'function') throw Error('A test needs a callback, or use test.todo().');
     const path = [];
     for (let group = scope; group; group = group.parent) path.unshift(group);
-    cases.push({name: [...path.map(group => group.name).filter(Boolean), name].join(' › '), body, pending, path});
+    const groups = path.map(group => group.name).filter(Boolean);
+    cases.push({name: [...groups, name].join(' › '), title: name, groups, body, pending, path});
   }
   const it = (name, body) => register(name, body, false);
   it.todo = name => register(name, undefined, true);
@@ -138,20 +162,30 @@ export async function runSuite(files) {
     if (modules.has(file)) return modules.get(file);
     const exports = {};
     modules.set(file, exports);
+    let code;
     try {
-      const {code} = transform(files[file], {transforms: ['typescript', 'imports'], filePath: file});
-      new Function('exports', 'require', code)(exports, load);
+      ({code} = transform(files[file], {transforms: ['typescript', 'imports'], filePath: file}));
     } catch (error) {
-      throw Error(`${file}: ${error?.message ?? error}`);
+      // The transform's own position is unreliable; the panel locates the error itself.
+      throw Object.assign(Error(`${file}: ${error?.message ?? error}`), {syntax: {file}});
+    }
+    try {
+      new Function('exports', 'require', `${code}\n//# sourceURL=${file.slice(1)}`)(exports, load);
+    } catch (error) {
+      // An error from a file this one imports already says where it comes from.
+      if (error?.syntax || error?.runtime) throw error;
+      const line = file === '/Store.test.ts' ? failedLine(error) : undefined;
+      throw Object.assign(Error(`${file}: ${error?.message ?? error}`),
+        {runtime: {file, message: String(error?.message ?? error), ...(line ? {line} : {})}});
     }
     return exports;
   }
   load('/Store.test.ts');
   if (!cases.length) throw Error('No tests found. Add a test() or test.todo() case.');
   const results = [];
-  for (const {name, body, pending, path} of cases) {
+  for (const {name, title, groups, body, pending, path} of cases) {
     if (pending) {
-      results.push({name, status: 'pending'});
+      results.push({name, title, groups, status: 'todo'});
       continue;
     }
     try {
@@ -161,9 +195,13 @@ export async function runSuite(files) {
       } finally {
         for (const group of [...path].reverse()) for (const hook of group.hooks.after) await hook();
       }
-      results.push({name, status: 'passed'});
+      results.push({name, title, groups, status: 'passed'});
     } catch (error) {
-      results.push({name, status: 'failed', message: String(error?.message ?? error)});
+      const result = {name, title, groups, status: 'failed', message: String(error?.message ?? error)};
+      if (typeof error?.expected === 'string') Object.assign(result, {expected: error.expected, received: error.received});
+      const line = failedLine(error);
+      if (line) result.line = line;
+      results.push(result);
     }
   }
   return results;

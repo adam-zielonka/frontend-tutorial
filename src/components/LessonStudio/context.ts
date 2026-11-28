@@ -4,7 +4,8 @@ export type StudioPanel = 'lesson' | 'code' | 'preview' | 'illustration';
 export const LessonStudioContext = createContext<{
   solution: boolean;
   files: string[];
-  openFile: (file: string, snippet?: string) => void;
-  fileRequest: {file: string; snippet: string | undefined; sequence: number} | null;
+  /** Open a file in the editor and select a snippet's line or a line number. */
+  openFile: (file: string, target?: string | {line: number}) => void;
+  fileRequest: {file: string; snippet: string | undefined; line?: number | undefined; sequence: number} | null;
 } | null>(null);
 export const useLessonStudio = () => useContext(LessonStudioContext);

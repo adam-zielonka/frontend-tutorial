@@ -7,7 +7,7 @@ import {useLocation} from '@docusaurus/router';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import {courseChapters, coursePages, lastLessonKey, repository, type Lesson} from '../../lib/course';
 import {CodeWorkspace} from '../LessonExercise';
-import CourseIllustration from '../CourseIllustration';
+import CourseIllustration, {courseDrawings} from '../CourseIllustration';
 import {LessonStudioContext, type StudioPanel} from './context';
 import styles from './styles.module.css';
 
@@ -24,7 +24,7 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
   const [menuOpen, setMenuOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const [solution, setSolution] = useState(false);
-  const [fileRequest, setFileRequest] = useState<{file: string; snippet: string | undefined; sequence: number} | null>(null);
+  const [fileRequest, setFileRequest] = useState<{file: string; snippet: string | undefined; line?: number | undefined; sequence: number} | null>(null);
   const [readingWidth, setReadingWidth] = useState(38);
   const [dragging, setDragging] = useState(false);
   const body = useRef<HTMLElement>(null);
@@ -39,7 +39,10 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
   const chapterPages = coursePages.filter(item => Number(item.chapter) === chapterIndex + 1);
   const chapterTitle = courseChapters[chapterIndex]?.title;
   const step = currentPage?.step;
-  const topic: IllustrationTopic = chapterIndex < 0 ? 'intro' : String(chapterIndex + 1).padStart(2, '0') as IllustrationTopic;
+  const drawing = (frontMatter as {course_drawing?: unknown}).course_drawing;
+  // A page may ask for a drawing of its own (course_drawing); otherwise its chapter's drawing.
+  const topic: IllustrationTopic = typeof drawing === 'string' && courseDrawings.includes(drawing) ? drawing as IllustrationTopic
+    : chapterIndex < 0 ? 'intro' : String(chapterIndex + 1).padStart(2, '0') as IllustrationTopic;
   const panels: StudioPanel[] = lesson ? ['lesson', 'code', 'preview'] : ['lesson', 'illustration'];
   const artwork = frontMatter as typeof frontMatter & {
     course_illustration?: string; course_illustration_alt?: string; course_illustration_description?: string;
@@ -168,9 +171,10 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
   }
 
   return <LessonStudioContext.Provider value={{solution, files: Object.keys(lesson?.files ?? {}), fileRequest,
-    openFile: (file, snippet) => {
+    openFile: (file, target) => {
       setPanel('code');
-      setFileRequest(previous => ({file, snippet, sequence: (previous?.sequence ?? 0) + 1}));
+      setFileRequest(previous => ({file, snippet: typeof target === 'string' ? target : undefined,
+        line: typeof target === 'object' ? target.line : undefined, sequence: (previous?.sequence ?? 0) + 1}));
     }}}>
     <div className={styles.studio} data-lesson-studio data-panel={panel} data-page-kind={lesson ? 'exercise' : 'introduction'}>
       <header className={styles.header}>

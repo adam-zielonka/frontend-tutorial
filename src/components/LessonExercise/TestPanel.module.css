@@ -1,9 +1,92 @@
-.panel {display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; overflow-wrap: anywhere; font-size: .8125rem; background: var(--studio-surface, var(--ifm-background-surface-color));}
-.controls {display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem .625rem;}
-.run {border: 1px solid transparent; border-radius: 4px; background: var(--ifm-color-primary); color: var(--studio-active-text, #fff); padding: .4rem .65rem; font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto;}
-.run:disabled {cursor: progress; opacity: .75;}
-.run:focus-visible {outline: 2px solid var(--ifm-color-primary); outline-offset: 2px;}
-.status {flex: 1 1 12rem; color: var(--ifm-font-color-base);}
-.intro {margin: 0; padding: .5rem .75rem; line-height: 1.6;}
+.panel {
+  /* Pass and fail are the same tokens as in the drawings, the editor and the copy tick. */
+  --tp-pass: var(--ft-success); --tp-pass-bg: var(--ft-success-wash); --tp-fail: var(--ft-danger); --tp-fail-bg: var(--ft-danger-wash);
+  --tp-muted: var(--ft-muted); --tp-faint: var(--ft-faint); --tp-border: var(--ft-border); --tp-subtle: var(--ft-subtle); --tp-surface: var(--ft-bg);
+  position: relative; container-type: inline-size;
+  display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; min-width: 0; overflow: auto;
+  font-size: .8125rem; background: var(--tp-surface);
+}
+
+/* One toolbar row that stays in view while the results scroll. */
+.controls {position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: .375rem .75rem; flex-wrap: wrap;
+  padding: .5rem .625rem; background: var(--tp-surface); border-bottom: 1px solid var(--tp-border);}
+/* One solid accent per state (data-state from TestPanel.tsx): solid while running the tests is the next step,
+   a wash while they run, and a quiet outline once current results are shown, so the results lead. */
+.run {border: 1px solid var(--ft-accent-solid); border-radius: 4px; background: var(--ft-accent-solid); color: var(--ft-on-solid); padding: .4rem .65rem; font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto;}
+.run:hover {border-color: var(--ft-accent-solid-hover); background: var(--ft-accent-solid-hover);}
+.run[data-state='running'] {cursor: progress; border-color: var(--ft-accent-line); background: var(--ft-accent-wash); color: var(--ft-accent);}
+.run[data-state='done'] {border-color: var(--ft-accent); background: var(--ft-bg); color: var(--ft-accent);}
+/* Hovering the quiet button previews the action (and stays unlike the busy wash). */
+.run[data-state='done']:hover {border-color: var(--ft-accent-solid); background: var(--ft-accent-solid); color: var(--ft-on-solid);}
+.run:focus-visible, .goto:focus-visible {outline: 2px solid var(--ft-accent); outline-offset: 2px;}
+.status {min-width: 0; color: var(--ft-ink);}
+.label, .separator, .todo {color: var(--tp-muted);}
+.separator {padding: 0 .3rem;}
+/* The counts are small tinted chips; a summary from before an edit loses its colour. */
+.failed, .passed {padding: .1rem .4rem; border-radius: 4px; font-weight: 650;}
+.failed {color: var(--tp-fail); background: var(--tp-fail-bg);}
+.passed {color: var(--tp-pass); background: var(--tp-pass-bg);}
+.stale .status .failed, .stale .status .passed {padding: 0; background: none; color: var(--tp-muted); font-weight: 500;}
+.tag {display: inline-flex; align-items: center; gap: .3rem; color: var(--tp-muted);}
+.pencil {fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round;}
+
+.info {display: block; margin: .5rem .75rem 0; padding: .375rem .625rem; border: 1px solid var(--tp-border); border-radius: 6px;
+  background: var(--tp-subtle); line-height: 1.45;}
+/* Inline code is a --ft-code-bg chip (custom.css); this box is that colour already, so its chips sit on the page colour. */
+.info code {background: var(--tp-surface);}
+
+.list, .tests {margin: 0; padding: 0; list-style: none;}
+.list {padding: .125rem 0 .5rem;}
+.group {padding: .375rem .75rem 0; font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--tp-muted);}
+.row {display: flex; align-items: center; gap: .5rem; min-height: 1.45rem; padding: 1px .75rem 1px .875rem;}
+/* Tests inside a describe sit under its name; top-level tests stay at the edge. */
+.grouped .row {padding-left: 1.375rem;}
+.grouped .card, .grouped .oldCard {margin-left: 2.75rem;}
+.icon {flex: 0 0 auto;}
+.passDisc {fill: var(--tp-pass);}
+.failDisc {fill: var(--tp-fail);}
+.glyph {fill: none; stroke: var(--tp-surface); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+.todoRing {fill: none; stroke: var(--tp-faint); stroke-width: 1.5; stroke-dasharray: 2.6 2.2;}
+.staleRing {fill: none; stroke: var(--tp-faint); stroke-width: 1.3;}
+.staleMark {fill: none; stroke: var(--tp-faint); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;}
+.name {min-width: 0; overflow-wrap: anywhere;}
+.failedRow .name {font-weight: 600;}
+.todoRow .name, .stale .name {color: var(--tp-muted); font-weight: 400;}
+
+/* A failure: Expected and Received in the lesson's words, the line that threw, a way there. */
+.card {display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; min-width: 0; margin: 0 .75rem .25rem 2.25rem;
+  padding: .2rem .625rem .2rem .75rem; border-radius: 6px; background: var(--tp-fail-bg); border-left: 3px solid var(--tp-fail);}
+.diff {display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 .45rem; min-width: 0; margin: 0;}
+.diff span {color: var(--tp-muted); font-size: .75rem; white-space: nowrap;}
+.diff code {min-width: 0; margin-right: .55rem; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; overflow-wrap: anywhere;}
+.diff code:last-child {margin-right: 0;}
+.message {min-width: 0; margin: 0; overflow-wrap: anywhere;}
+.source {min-width: 0; max-width: 100%; overflow-wrap: anywhere; padding: 1px 7px; border: 1px solid var(--tp-border); border-radius: 4px; background: var(--tp-surface); font-size: .75rem;}
+.lineNumber {display: inline-block; min-width: 1.4em; margin-right: .55rem; color: var(--tp-muted); text-align: right; user-select: none;}
+.goto {padding: 1px 0; border: 0; background: none; color: var(--ft-accent); font: inherit; font-size: .78rem; font-weight: 600;
+  white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em;}
+.oldCard {margin: 0 .75rem .25rem 2.25rem; overflow-wrap: anywhere; padding: 0 .625rem; border-left: 3px solid var(--tp-faint); color: var(--tp-muted); font-size: .75rem;}
+
+.syntax {margin: .5rem .75rem .25rem; padding: .5rem .75rem .5625rem; border-radius: 6px; background: var(--tp-fail-bg); border-left: 3px solid var(--tp-fail);}
+.syntax p {margin: 0;}
+.syntaxTitle {font-weight: 600;}
+.excerpt {margin: .375rem 0; padding: .25rem 0; overflow-x: auto; border: 1px solid var(--tp-border); border-radius: 4px; background: var(--tp-surface);
+  font-family: var(--ifm-font-family-monospace); font-size: .75rem; line-height: 1.65;}
+.excerpt > div {padding: 0 .625rem; white-space: pre;}
+.hit {background: var(--tp-fail-bg);}
+.hit .lineNumber {color: var(--tp-fail); font-weight: 700;}
+.mark {padding: 0 1px; background: none; color: inherit; text-decoration: underline wavy var(--tp-fail); text-decoration-thickness: 1.5px; text-underline-offset: 3px;}
+.syntaxFoot {display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; font-size: .78rem; overflow-wrap: anywhere;}
+.syntax > p {overflow-wrap: anywhere;}
+.syntaxFoot .goto {margin-left: auto;}
+
+.srOnly {position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;}
+
 @media (max-width: 999px) {.run {min-height: 36px;}}
-.results {margin: 0; padding: .25rem 1rem .75rem 2rem;}
+/* A narrow panel (the phone's Tests tab): the failure card stacks. */
+@container (max-width: 560px) {
+  .card, .grouped .card {flex-direction: column; align-items: flex-start; gap: 3px; margin-left: 1.5rem; padding: .3rem .5rem .25rem .625rem;}
+  .grouped .row {padding-left: 1.125rem;}
+  .goto {min-height: 36px;}
+  .syntaxFoot .goto {margin-left: 0;}
+}

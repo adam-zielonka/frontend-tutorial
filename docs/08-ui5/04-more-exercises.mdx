@@ -2,8 +2,8 @@
 title: "8.4. More exercises"
 slug: /08-ui5/04-more-exercises
 sidebar_position: 4
-course_illustration: "/course/ui5/loading-screen.png"
-course_illustration_alt: "The loading screen from this chapter running locally: 6 / 10 pallets loaded, a progress bar at 60%, a blue Load pallet button with a plus icon and a Reset button."
+course_illustration: "/course/ui5/loading-screen@2x.png"
+course_illustration_alt: "The loading screen from this chapter running locally: the heading Shipment loading, 6 / 10 pallets loaded, a progress bar at 60%, a blue Load pallet button with a plus icon and a Reset button with a refresh icon."
 course_illustration_description: "The loading screen from this chapter, running with pnpm dev."
 course_illustration_frame: browser
 course_illustration_url: "localhost:5173"
@@ -28,14 +28,13 @@ pnpm add @ui5/webcomponents @ui5/webcomponents-react \
 pnpm dev
 ```
 
-In `src/main.tsx`, wrap `App` with `ThemeProvider`, once for the whole app:
+In `src/main.tsx`, wrap `App` with `ThemeProvider`, once for the whole app, and remove the template's `import './index.css'`: the styles from 8.3 replace it.
 
 ```tsx title="src/main.tsx"
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // highlight-next-line
 import { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider'
-import './index.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
