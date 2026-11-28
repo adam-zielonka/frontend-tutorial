@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 const draft = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-if (draft.lesson !== "07-02-then") throw Error('This download belongs to another lesson');
+if (draft.lesson !== "07-03-store") throw Error('This download belongs to another lesson');
 const allowed = ["/App.tsx","/Store.ts","/api.ts","/Ramp.ts","/styles.css"];
 for (const name of allowed) {
   if (typeof draft.files?.[name] !== 'string') throw Error('Missing file: ' + name);

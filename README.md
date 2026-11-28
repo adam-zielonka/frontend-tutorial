@@ -1,6 +1,6 @@
-# Fetch using then — solution
+# Fixing store — start
 
-Write the same request as a chain of then calls.
+Let the store remember whether the ramps are loading or failed, and let the user retry.
 
 ## Run
 
@@ -15,15 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Return the fetch(...) chain from getRamps instead of using async and await.
-- In the first then, check response.ok and return response.json().
-- In the second then, map the JSON to Ramp objects.
+- Add status and error to Store and set them in init.
+- Wrap the changes after await in runInAction.
+- In App, show the loading message, and the error with a Retry button that calls init.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/07-fetch/02-then) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-02-then-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-02-then-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/07-fetch/03-store) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-03-store-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-07-03-store-solution-v6)
 
 ## All checkpoints
 
