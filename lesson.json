@@ -1,6 +1,6 @@
 {
   "id": "07-01-await",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add BASE_URL and the RampResponse type to /api.ts.",

@@ -1,4 +1,4 @@
-# Fetch using await — start
+# Fetch using await — solution
 
 Load the ramps from the server with fetch and await, and turn the response into Ramp objects.
 
