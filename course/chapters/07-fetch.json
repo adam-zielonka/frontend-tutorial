@@ -1,0 +1,121 @@
+[
+  {
+    "id": "07-01-await",
+    "title": "Fetch using await",
+    "doc": "07-fetch/01-await",
+    "objective": "Load the ramps from the server with fetch and await, and turn the response into Ramp objects.",
+    "tasks": [
+      "Add BASE_URL and the RampResponse type to /api.ts.",
+      "In getRamps, await fetch and response.json(), and throw when response.ok is false.",
+      "Map every record to a new Ramp."
+    ],
+    "hints": [
+      "response.json() returns a promise too, so it needs its own await.",
+      "The server calls the id ramp_id: new Ramp(r.ramp_id, r.description)."
+    ],
+    "activeFile": "/api.ts",
+    "files": {
+      "/App.tsx": "import { observer } from 'mobx-react-lite';\nimport { store } from './Store';\nimport './styles.css';\n\nfunction App() {\n  return <div className=\"App\">\n    <header className=\"Header\">\n      <h1>ShippingBoard Lite</h1>\n    </header>\n    <main className=\"Content\">\n      {store.ramps.map(ramp => (\n        <section key={ramp.id} className=\"Ramp\">\n          <header>{ramp.description}</header>\n        </section>\n      ))}\n    </main>\n  </div>;\n}\n\nexport default observer(App);\n",
+      "/Store.ts": "import { makeAutoObservable } from 'mobx';\nimport { api } from './api';\nimport { Ramp } from './Ramp';\n\nexport class Store {\n  ramps: Ramp[] = [];\n\n  constructor() {\n    makeAutoObservable(this);\n  }\n\n  init = async () => {\n    this.ramps = await api.getRamps();\n  };\n}\n\nexport const store = new Store();\nstore.init();\n",
+      "/api.ts": "import { Ramp } from './Ramp';\n\nexport class API {\n  async getRamps(): Promise<Ramp[]> {\n    return [new Ramp('001', 'A'), new Ramp('002', 'B')];\n  }\n}\n\nexport const api = new API();\n",
+      "/Ramp.ts": "export class Ramp {\n  id: string;\n  description: string;\n\n  constructor(id: string, description: string) {\n    this.id = id;\n    this.description = description;\n  }\n}\n",
+      "/styles.css": "/* The look of ShippingBoard Lite (Blueprint navbar and cards, Ramp.scss). */\n:root {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;\n  font-size: 14px;\n  color: #182026;\n  background: #fff;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n}\n\n.Header {\n  display: flex;\n  align-items: center;\n  min-height: 50px;\n  padding: 10px 15px;\n  background: #fff;\n  box-shadow: 0 1px 0 rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Header h1 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 400;\n}\n\n.Content {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px;\n}\n\n.Ramp {\n  flex: 1 1 120px;\n  max-width: 200px;\n  min-height: 160px;\n  text-align: center;\n  border-radius: 3px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg,\n    #f5f5f7, #f5f5f7 10px, #e4e4e4 10px, #e4e4e4 20px);\n  box-shadow: 0 0 0 1px rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Ramp > header {\n  padding: 3px;\n  font-weight: 700;\n  background: #fff;\n  border-bottom: 1px solid rgb(187, 187, 187);\n}\n\n.Message {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin: 10px;\n  padding: 10px 15px;\n  border-radius: 3px;\n  color: #5c7080;\n  background: #f5f5f7;\n}\n\n.Message[role=\"alert\"] {\n  color: #a82a2a;\n  background: rgba(219, 55, 55, .15);\n}\n\nbutton {\n  font: inherit;\n  min-height: 30px;\n  padding: 5px 10px;\n  border: 1px solid #137cbd;\n  border-radius: 3px;\n  color: #106ba3;\n  background: #fff;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: rgba(19, 124, 189, .1);\n}\n\n:focus-visible {\n  outline: 3px solid #174a77;\n  outline-offset: 3px;\n}\n"
+    },
+    "solution": {
+      "/App.tsx": "import { observer } from 'mobx-react-lite';\nimport { store } from './Store';\nimport './styles.css';\n\nfunction App() {\n  return <div className=\"App\">\n    <header className=\"Header\">\n      <h1>ShippingBoard Lite</h1>\n    </header>\n    <main className=\"Content\">\n      {store.ramps.map(ramp => (\n        <section key={ramp.id} className=\"Ramp\">\n          <header>{ramp.description}</header>\n        </section>\n      ))}\n    </main>\n  </div>;\n}\n\nexport default observer(App);\n",
+      "/Store.ts": "import { makeAutoObservable } from 'mobx';\nimport { api } from './api';\nimport { Ramp } from './Ramp';\n\nexport class Store {\n  ramps: Ramp[] = [];\n\n  constructor() {\n    makeAutoObservable(this);\n  }\n\n  init = async () => {\n    this.ramps = await api.getRamps();\n  };\n}\n\nexport const store = new Store();\nstore.init();\n",
+      "/api.ts": "import { Ramp } from './Ramp';\n\nconst BASE_URL = 'https://raw.githubusercontent.com/adam-zielonka/shippingboard-lite/bdd5494f80b7/src/api/';\n\ntype RampResponse = {\n  ramp_id: string;\n  description: string;\n};\n\nexport class API {\n  async getRamps(): Promise<Ramp[]> {\n    const response = await fetch(BASE_URL + 'RAMPS.json');\n\n    if (!response.ok) {\n      throw new Error(`HTTP ${response.status}`);\n    }\n\n    const json = await response.json() as RampResponse[];\n\n    return json.map(r => new Ramp(r.ramp_id, r.description));\n  }\n}\n\nexport const api = new API();\n",
+      "/Ramp.ts": "export class Ramp {\n  id: string;\n  description: string;\n\n  constructor(id: string, description: string) {\n    this.id = id;\n    this.description = description;\n  }\n}\n",
+      "/styles.css": "/* The look of ShippingBoard Lite (Blueprint navbar and cards, Ramp.scss). */\n:root {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;\n  font-size: 14px;\n  color: #182026;\n  background: #fff;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n}\n\n.Header {\n  display: flex;\n  align-items: center;\n  min-height: 50px;\n  padding: 10px 15px;\n  background: #fff;\n  box-shadow: 0 1px 0 rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Header h1 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 400;\n}\n\n.Content {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px;\n}\n\n.Ramp {\n  flex: 1 1 120px;\n  max-width: 200px;\n  min-height: 160px;\n  text-align: center;\n  border-radius: 3px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg,\n    #f5f5f7, #f5f5f7 10px, #e4e4e4 10px, #e4e4e4 20px);\n  box-shadow: 0 0 0 1px rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Ramp > header {\n  padding: 3px;\n  font-weight: 700;\n  background: #fff;\n  border-bottom: 1px solid rgb(187, 187, 187);\n}\n\n.Message {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin: 10px;\n  padding: 10px 15px;\n  border-radius: 3px;\n  color: #5c7080;\n  background: #f5f5f7;\n}\n\n.Message[role=\"alert\"] {\n  color: #a82a2a;\n  background: rgba(219, 55, 55, .15);\n}\n\nbutton {\n  font: inherit;\n  min-height: 30px;\n  padding: 5px 10px;\n  border: 1px solid #137cbd;\n  border-radius: 3px;\n  color: #106ba3;\n  background: #fff;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: rgba(19, 124, 189, .1);\n}\n\n:focus-visible {\n  outline: 3px solid #174a77;\n  outline-offset: 3px;\n}\n"
+    },
+    "dependencies": {
+      "mobx": "7.1.7",
+      "mobx-react-lite": "5.1.4"
+    },
+    "chapter": "07",
+    "chapterTitle": "Fetch",
+    "focusFiles": [
+      "/api.ts",
+      "/Store.ts"
+    ]
+  },
+  {
+    "id": "07-02-then",
+    "title": "Fetch using then",
+    "doc": "07-fetch/02-then",
+    "objective": "Write the same request as a chain of then calls.",
+    "tasks": [
+      "Return the fetch(...) chain from getRamps instead of using async and await.",
+      "In the first then, check response.ok and return response.json().",
+      "In the second then, map the JSON to Ramp objects."
+    ],
+    "hints": [
+      "Without the return in the first then, the next one gets undefined."
+    ],
+    "activeFile": "/api.ts",
+    "files": {
+      "/App.tsx": "import { observer } from 'mobx-react-lite';\nimport { store } from './Store';\nimport './styles.css';\n\nfunction App() {\n  return <div className=\"App\">\n    <header className=\"Header\">\n      <h1>ShippingBoard Lite</h1>\n    </header>\n    <main className=\"Content\">\n      {store.ramps.map(ramp => (\n        <section key={ramp.id} className=\"Ramp\">\n          <header>{ramp.description}</header>\n        </section>\n      ))}\n    </main>\n  </div>;\n}\n\nexport default observer(App);\n",
+      "/Store.ts": "import { makeAutoObservable } from 'mobx';\nimport { api } from './api';\nimport { Ramp } from './Ramp';\n\nexport class Store {\n  ramps: Ramp[] = [];\n\n  constructor() {\n    makeAutoObservable(this);\n  }\n\n  init = async () => {\n    this.ramps = await api.getRamps();\n  };\n}\n\nexport const store = new Store();\nstore.init();\n",
+      "/api.ts": "import { Ramp } from './Ramp';\n\nconst BASE_URL = 'https://raw.githubusercontent.com/adam-zielonka/shippingboard-lite/bdd5494f80b7/src/api/';\n\ntype RampResponse = {\n  ramp_id: string;\n  description: string;\n};\n\nexport class API {\n  async getRamps(): Promise<Ramp[]> {\n    const response = await fetch(BASE_URL + 'RAMPS.json');\n\n    if (!response.ok) {\n      throw new Error(`HTTP ${response.status}`);\n    }\n\n    const json = await response.json() as RampResponse[];\n\n    return json.map(r => new Ramp(r.ramp_id, r.description));\n  }\n}\n\nexport const api = new API();\n",
+      "/Ramp.ts": "export class Ramp {\n  id: string;\n  description: string;\n\n  constructor(id: string, description: string) {\n    this.id = id;\n    this.description = description;\n  }\n}\n",
+      "/styles.css": "/* The look of ShippingBoard Lite (Blueprint navbar and cards, Ramp.scss). */\n:root {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;\n  font-size: 14px;\n  color: #182026;\n  background: #fff;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n}\n\n.Header {\n  display: flex;\n  align-items: center;\n  min-height: 50px;\n  padding: 10px 15px;\n  background: #fff;\n  box-shadow: 0 1px 0 rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Header h1 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 400;\n}\n\n.Content {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px;\n}\n\n.Ramp {\n  flex: 1 1 120px;\n  max-width: 200px;\n  min-height: 160px;\n  text-align: center;\n  border-radius: 3px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg,\n    #f5f5f7, #f5f5f7 10px, #e4e4e4 10px, #e4e4e4 20px);\n  box-shadow: 0 0 0 1px rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Ramp > header {\n  padding: 3px;\n  font-weight: 700;\n  background: #fff;\n  border-bottom: 1px solid rgb(187, 187, 187);\n}\n\n.Message {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin: 10px;\n  padding: 10px 15px;\n  border-radius: 3px;\n  color: #5c7080;\n  background: #f5f5f7;\n}\n\n.Message[role=\"alert\"] {\n  color: #a82a2a;\n  background: rgba(219, 55, 55, .15);\n}\n\nbutton {\n  font: inherit;\n  min-height: 30px;\n  padding: 5px 10px;\n  border: 1px solid #137cbd;\n  border-radius: 3px;\n  color: #106ba3;\n  background: #fff;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: rgba(19, 124, 189, .1);\n}\n\n:focus-visible {\n  outline: 3px solid #174a77;\n  outline-offset: 3px;\n}\n"
+    },
+    "solution": {
+      "/App.tsx": "import { observer } from 'mobx-react-lite';\nimport { store } from './Store';\nimport './styles.css';\n\nfunction App() {\n  return <div className=\"App\">\n    <header className=\"Header\">\n      <h1>ShippingBoard Lite</h1>\n    </header>\n    <main className=\"Content\">\n      {store.ramps.map(ramp => (\n        <section key={ramp.id} className=\"Ramp\">\n          <header>{ramp.description}</header>\n        </section>\n      ))}\n    </main>\n  </div>;\n}\n\nexport default observer(App);\n",
+      "/Store.ts": "import { makeAutoObservable } from 'mobx';\nimport { api } from './api';\nimport { Ramp } from './Ramp';\n\nexport class Store {\n  ramps: Ramp[] = [];\n\n  constructor() {\n    makeAutoObservable(this);\n  }\n\n  init = async () => {\n    this.ramps = await api.getRamps();\n  };\n}\n\nexport const store = new Store();\nstore.init();\n",
+      "/api.ts": "import { Ramp } from './Ramp';\n\nconst BASE_URL = 'https://raw.githubusercontent.com/adam-zielonka/shippingboard-lite/bdd5494f80b7/src/api/';\n\ntype RampResponse = {\n  ramp_id: string;\n  description: string;\n};\n\nexport class API {\n  getRamps(): Promise<Ramp[]> {\n    return fetch(BASE_URL + 'RAMPS.json')\n      .then(response => {\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n\n        return response.json() as Promise<RampResponse[]>;\n      })\n      .then(json => json.map(r => new Ramp(r.ramp_id, r.description)));\n  }\n}\n\nexport const api = new API();\n",
+      "/Ramp.ts": "export class Ramp {\n  id: string;\n  description: string;\n\n  constructor(id: string, description: string) {\n    this.id = id;\n    this.description = description;\n  }\n}\n",
+      "/styles.css": "/* The look of ShippingBoard Lite (Blueprint navbar and cards, Ramp.scss). */\n:root {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;\n  font-size: 14px;\n  color: #182026;\n  background: #fff;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n}\n\n.Header {\n  display: flex;\n  align-items: center;\n  min-height: 50px;\n  padding: 10px 15px;\n  background: #fff;\n  box-shadow: 0 1px 0 rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Header h1 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 400;\n}\n\n.Content {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px;\n}\n\n.Ramp {\n  flex: 1 1 120px;\n  max-width: 200px;\n  min-height: 160px;\n  text-align: center;\n  border-radius: 3px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg,\n    #f5f5f7, #f5f5f7 10px, #e4e4e4 10px, #e4e4e4 20px);\n  box-shadow: 0 0 0 1px rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Ramp > header {\n  padding: 3px;\n  font-weight: 700;\n  background: #fff;\n  border-bottom: 1px solid rgb(187, 187, 187);\n}\n\n.Message {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin: 10px;\n  padding: 10px 15px;\n  border-radius: 3px;\n  color: #5c7080;\n  background: #f5f5f7;\n}\n\n.Message[role=\"alert\"] {\n  color: #a82a2a;\n  background: rgba(219, 55, 55, .15);\n}\n\nbutton {\n  font: inherit;\n  min-height: 30px;\n  padding: 5px 10px;\n  border: 1px solid #137cbd;\n  border-radius: 3px;\n  color: #106ba3;\n  background: #fff;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: rgba(19, 124, 189, .1);\n}\n\n:focus-visible {\n  outline: 3px solid #174a77;\n  outline-offset: 3px;\n}\n"
+    },
+    "dependencies": {
+      "mobx": "7.1.7",
+      "mobx-react-lite": "5.1.4"
+    },
+    "chapter": "07",
+    "chapterTitle": "Fetch",
+    "focusFiles": [
+      "/api.ts"
+    ]
+  },
+  {
+    "id": "07-03-store",
+    "title": "Fixing store",
+    "doc": "07-fetch/03-store",
+    "objective": "Let the store remember whether the ramps are loading or failed, and let the user retry.",
+    "tasks": [
+      "Add status and error to Store and set them in init.",
+      "Wrap the changes after await in runInAction.",
+      "In App, show the loading message, and the error with a Retry button that calls init."
+    ],
+    "hints": [
+      "Misspell RAMPS.json in /api.ts to get a real 404 from GitHub.",
+      "Retry is just onClick={init}."
+    ],
+    "activeFile": "/Store.ts",
+    "files": {
+      "/App.tsx": "import { observer } from 'mobx-react-lite';\nimport { store } from './Store';\nimport './styles.css';\n\nfunction App() {\n  return <div className=\"App\">\n    <header className=\"Header\">\n      <h1>ShippingBoard Lite</h1>\n    </header>\n    <main className=\"Content\">\n      {store.ramps.map(ramp => (\n        <section key={ramp.id} className=\"Ramp\">\n          <header>{ramp.description}</header>\n        </section>\n      ))}\n    </main>\n  </div>;\n}\n\nexport default observer(App);\n",
+      "/Store.ts": "import { makeAutoObservable } from 'mobx';\nimport { api } from './api';\nimport { Ramp } from './Ramp';\n\nexport class Store {\n  ramps: Ramp[] = [];\n\n  constructor() {\n    makeAutoObservable(this);\n  }\n\n  init = async () => {\n    this.ramps = await api.getRamps();\n  };\n}\n\nexport const store = new Store();\nstore.init();\n",
+      "/api.ts": "import { Ramp } from './Ramp';\n\nconst BASE_URL = 'https://raw.githubusercontent.com/adam-zielonka/shippingboard-lite/bdd5494f80b7/src/api/';\n\ntype RampResponse = {\n  ramp_id: string;\n  description: string;\n};\n\nexport class API {\n  getRamps(): Promise<Ramp[]> {\n    return fetch(BASE_URL + 'RAMPS.json')\n      .then(response => {\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n\n        return response.json() as Promise<RampResponse[]>;\n      })\n      .then(json => json.map(r => new Ramp(r.ramp_id, r.description)));\n  }\n}\n\nexport const api = new API();\n",
+      "/Ramp.ts": "export class Ramp {\n  id: string;\n  description: string;\n\n  constructor(id: string, description: string) {\n    this.id = id;\n    this.description = description;\n  }\n}\n",
+      "/styles.css": "/* The look of ShippingBoard Lite (Blueprint navbar and cards, Ramp.scss). */\n:root {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;\n  font-size: 14px;\n  color: #182026;\n  background: #fff;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n}\n\n.Header {\n  display: flex;\n  align-items: center;\n  min-height: 50px;\n  padding: 10px 15px;\n  background: #fff;\n  box-shadow: 0 1px 0 rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Header h1 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 400;\n}\n\n.Content {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px;\n}\n\n.Ramp {\n  flex: 1 1 120px;\n  max-width: 200px;\n  min-height: 160px;\n  text-align: center;\n  border-radius: 3px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg,\n    #f5f5f7, #f5f5f7 10px, #e4e4e4 10px, #e4e4e4 20px);\n  box-shadow: 0 0 0 1px rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Ramp > header {\n  padding: 3px;\n  font-weight: 700;\n  background: #fff;\n  border-bottom: 1px solid rgb(187, 187, 187);\n}\n\n.Message {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin: 10px;\n  padding: 10px 15px;\n  border-radius: 3px;\n  color: #5c7080;\n  background: #f5f5f7;\n}\n\n.Message[role=\"alert\"] {\n  color: #a82a2a;\n  background: rgba(219, 55, 55, .15);\n}\n\nbutton {\n  font: inherit;\n  min-height: 30px;\n  padding: 5px 10px;\n  border: 1px solid #137cbd;\n  border-radius: 3px;\n  color: #106ba3;\n  background: #fff;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: rgba(19, 124, 189, .1);\n}\n\n:focus-visible {\n  outline: 3px solid #174a77;\n  outline-offset: 3px;\n}\n"
+    },
+    "solution": {
+      "/App.tsx": "import { observer } from 'mobx-react-lite';\nimport { store } from './Store';\nimport './styles.css';\n\nfunction App() {\n  const { ramps, status, error, init } = store;\n\n  return <div className=\"App\">\n    <header className=\"Header\">\n      <h1>ShippingBoard Lite</h1>\n    </header>\n    {status === 'loading' && <p className=\"Message\">Loading ramps…</p>}\n    {status === 'error' && <p className=\"Message\" role=\"alert\">\n      Could not load the ramps. {error}\n      <button onClick={init}>Retry</button>\n    </p>}\n    <main className=\"Content\">\n      {ramps.map(ramp => (\n        <section key={ramp.id} className=\"Ramp\">\n          <header>{ramp.description}</header>\n        </section>\n      ))}\n    </main>\n  </div>;\n}\n\nexport default observer(App);\n",
+      "/Store.ts": "import { makeAutoObservable, runInAction } from 'mobx';\nimport { api } from './api';\nimport { Ramp } from './Ramp';\n\nexport class Store {\n  ramps: Ramp[] = [];\n  status: 'loading' | 'error' | 'done' = 'loading';\n  error = '';\n\n  constructor() {\n    makeAutoObservable(this);\n  }\n\n  init = async () => {\n    this.status = 'loading';\n\n    try {\n      const ramps = await api.getRamps();\n\n      runInAction(() => {\n        this.ramps = ramps;\n        this.status = 'done';\n      });\n    } catch (error) {\n      runInAction(() => {\n        this.status = 'error';\n        this.error = String(error);\n      });\n    }\n  };\n}\n\nexport const store = new Store();\nstore.init();\n",
+      "/api.ts": "import { Ramp } from './Ramp';\n\nconst BASE_URL = 'https://raw.githubusercontent.com/adam-zielonka/shippingboard-lite/bdd5494f80b7/src/api/';\n\ntype RampResponse = {\n  ramp_id: string;\n  description: string;\n};\n\nexport class API {\n  getRamps(): Promise<Ramp[]> {\n    return fetch(BASE_URL + 'RAMPS.json')\n      .then(response => {\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n\n        return response.json() as Promise<RampResponse[]>;\n      })\n      .then(json => json.map(r => new Ramp(r.ramp_id, r.description)));\n  }\n}\n\nexport const api = new API();\n",
+      "/Ramp.ts": "export class Ramp {\n  id: string;\n  description: string;\n\n  constructor(id: string, description: string) {\n    this.id = id;\n    this.description = description;\n  }\n}\n",
+      "/styles.css": "/* The look of ShippingBoard Lite (Blueprint navbar and cards, Ramp.scss). */\n:root {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;\n  font-size: 14px;\n  color: #182026;\n  background: #fff;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n}\n\n.Header {\n  display: flex;\n  align-items: center;\n  min-height: 50px;\n  padding: 10px 15px;\n  background: #fff;\n  box-shadow: 0 1px 0 rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Header h1 {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 400;\n}\n\n.Content {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px;\n}\n\n.Ramp {\n  flex: 1 1 120px;\n  max-width: 200px;\n  min-height: 160px;\n  text-align: center;\n  border-radius: 3px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg,\n    #f5f5f7, #f5f5f7 10px, #e4e4e4 10px, #e4e4e4 20px);\n  box-shadow: 0 0 0 1px rgba(16, 22, 26, .15), 0 1px 1px rgba(16, 22, 26, .2);\n}\n\n.Ramp > header {\n  padding: 3px;\n  font-weight: 700;\n  background: #fff;\n  border-bottom: 1px solid rgb(187, 187, 187);\n}\n\n.Message {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin: 10px;\n  padding: 10px 15px;\n  border-radius: 3px;\n  color: #5c7080;\n  background: #f5f5f7;\n}\n\n.Message[role=\"alert\"] {\n  color: #a82a2a;\n  background: rgba(219, 55, 55, .15);\n}\n\nbutton {\n  font: inherit;\n  min-height: 30px;\n  padding: 5px 10px;\n  border: 1px solid #137cbd;\n  border-radius: 3px;\n  color: #106ba3;\n  background: #fff;\n  cursor: pointer;\n}\n\nbutton:hover {\n  background: rgba(19, 124, 189, .1);\n}\n\n:focus-visible {\n  outline: 3px solid #174a77;\n  outline-offset: 3px;\n}\n"
+    },
+    "dependencies": {
+      "mobx": "7.1.7",
+      "mobx-react-lite": "5.1.4"
+    },
+    "chapter": "07",
+    "chapterTitle": "Fetch",
+    "focusFiles": [
+      "/Store.ts",
+      "/App.tsx",
+      "/api.ts"
+    ]
+  }
+]

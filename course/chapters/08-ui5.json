@@ -1,0 +1,110 @@
+[
+  {
+    "id": "08-01-provider-and-button",
+    "title": "Swap in a UI5 Button",
+    "doc": "08-ui5/01-provider-and-button",
+    "objective": "Replace the native button with a UI5 Button inside a ThemeProvider.",
+    "tasks": [
+      "Import ThemeProvider and Button from @ui5/webcomponents-react.",
+      "Wrap everything App returns in ThemeProvider.",
+      "Replace <button> with <Button> and keep its onClick."
+    ],
+    "hints": [
+      "Keep the onClick as it is; only the tag changes.",
+      "ThemeProvider becomes the outermost element, around <main>."
+    ],
+    "activeFile": "/App.tsx",
+    "files": {
+      "/App.tsx": "import { useState } from 'react';\nimport './styles.css';\n\nexport default function App() {\n  const [loaded, setLoaded] = useState(0);\n\n  return (\n    <main>\n      <h1>Shipment loading</h1>\n      <section>\n        <p>{loaded} / 10 pallets loaded</p>\n        <button onClick={() => setLoaded(loaded + 1)}>\n          Load pallet\n        </button>\n      </section>\n    </main>\n  );\n}\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.5rem; }\nsection { background: white; border: 1px solid #cbd5e1; border-radius: .65rem; padding: 1rem; }\np { margin-top: 0; font-size: 1.25rem; font-weight: 700; }\nui5-progress-indicator { margin-bottom: 1rem; }\nui5-button { margin-right: .5rem; }\n"
+    },
+    "solution": {
+      "/App.tsx": "import { useState } from 'react';\nimport { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider';\nimport { Button } from '@ui5/webcomponents-react/Button';\nimport './styles.css';\n\nexport default function App() {\n  const [loaded, setLoaded] = useState(0);\n\n  return (\n    <ThemeProvider>\n      <main>\n        <h1>Shipment loading</h1>\n        <section>\n          <p>{loaded} / 10 pallets loaded</p>\n          <Button onClick={() => setLoaded(loaded + 1)}>\n            Load pallet\n          </Button>\n        </section>\n      </main>\n    </ThemeProvider>\n  );\n}\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.5rem; }\nsection { background: white; border: 1px solid #cbd5e1; border-radius: .65rem; padding: 1rem; }\np { margin-top: 0; font-size: 1.25rem; font-weight: 700; }\nui5-progress-indicator { margin-bottom: 1rem; }\nui5-button { margin-right: .5rem; }\n"
+    },
+    "dependencies": {
+      "@ui5/webcomponents-react": "2.20.1",
+      "@ui5/webcomponents": "2.20.5",
+      "@ui5/webcomponents-base": "2.20.5",
+      "@ui5/webcomponents-fiori": "2.20.5",
+      "@ui5/webcomponents-icons": "2.20.5"
+    },
+    "chapter": "08",
+    "chapterTitle": "UI5 Web Components for React",
+    "focusFiles": [
+      "/App.tsx"
+    ]
+  },
+  {
+    "id": "08-02-icon-and-design",
+    "title": "Add an icon and a design",
+    "doc": "08-ui5/02-icon-and-design",
+    "objective": "Give Load pallet an icon and the Emphasized design, and add a Reset button.",
+    "tasks": [
+      "Import the add and refresh icons from @ui5/webcomponents-icons/dist.",
+      "Add icon=\"add\" and design=\"Emphasized\" to Load pallet.",
+      "Add a Reset button with icon=\"refresh\" that sets loaded back to 0."
+    ],
+    "hints": [
+      "No icon? Check its import: icon=\"add\" alone isn't enough.",
+      "Each icon has its own file, so refresh needs its own import."
+    ],
+    "activeFile": "/App.tsx",
+    "files": {
+      "/App.tsx": "import { useState } from 'react';\nimport { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider';\nimport { Button } from '@ui5/webcomponents-react/Button';\nimport './styles.css';\n\nexport default function App() {\n  const [loaded, setLoaded] = useState(0);\n\n  return (\n    <ThemeProvider>\n      <main>\n        <h1>Shipment loading</h1>\n        <section>\n          <p>{loaded} / 10 pallets loaded</p>\n          <Button onClick={() => setLoaded(loaded + 1)}>\n            Load pallet\n          </Button>\n        </section>\n      </main>\n    </ThemeProvider>\n  );\n}\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.5rem; }\nsection { background: white; border: 1px solid #cbd5e1; border-radius: .65rem; padding: 1rem; }\np { margin-top: 0; font-size: 1.25rem; font-weight: 700; }\nui5-progress-indicator { margin-bottom: 1rem; }\nui5-button { margin-right: .5rem; }\n"
+    },
+    "solution": {
+      "/App.tsx": "import { useState } from 'react';\nimport { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider';\nimport { Button } from '@ui5/webcomponents-react/Button';\nimport '@ui5/webcomponents-icons/dist/add.js';\nimport '@ui5/webcomponents-icons/dist/refresh.js';\nimport './styles.css';\n\nexport default function App() {\n  const [loaded, setLoaded] = useState(0);\n\n  return (\n    <ThemeProvider>\n      <main>\n        <h1>Shipment loading</h1>\n        <section>\n          <p>{loaded} / 10 pallets loaded</p>\n          <Button\n            icon=\"add\"\n            design=\"Emphasized\"\n            onClick={() => setLoaded(loaded + 1)}\n          >\n            Load pallet\n          </Button>\n          <Button icon=\"refresh\" onClick={() => setLoaded(0)}>\n            Reset\n          </Button>\n        </section>\n      </main>\n    </ThemeProvider>\n  );\n}\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.5rem; }\nsection { background: white; border: 1px solid #cbd5e1; border-radius: .65rem; padding: 1rem; }\np { margin-top: 0; font-size: 1.25rem; font-weight: 700; }\nui5-progress-indicator { margin-bottom: 1rem; }\nui5-button { margin-right: .5rem; }\n"
+    },
+    "dependencies": {
+      "@ui5/webcomponents-react": "2.20.1",
+      "@ui5/webcomponents": "2.20.5",
+      "@ui5/webcomponents-base": "2.20.5",
+      "@ui5/webcomponents-fiori": "2.20.5",
+      "@ui5/webcomponents-icons": "2.20.5"
+    },
+    "chapter": "08",
+    "chapterTitle": "UI5 Web Components for React",
+    "focusFiles": [
+      "/App.tsx"
+    ]
+  },
+  {
+    "id": "08-03-progress-and-capacity",
+    "title": "Progress and capacity",
+    "doc": "08-ui5/03-progress-and-capacity",
+    "objective": "Show how full the shipment is and stop loading at ten pallets.",
+    "tasks": [
+      "Import ProgressIndicator and add a capacity constant of 10.",
+      "Render ProgressIndicator with value={(loaded / capacity) * 100}.",
+      "Disable Load pallet when loaded reaches capacity."
+    ],
+    "hints": [
+      "value is a percentage from 0 to 100, not a pallet count.",
+      "disabled={loaded >= capacity} turns the button off; Reset turns it back on."
+    ],
+    "activeFile": "/App.tsx",
+    "files": {
+      "/App.tsx": "import { useState } from 'react';\nimport { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider';\nimport { Button } from '@ui5/webcomponents-react/Button';\nimport '@ui5/webcomponents-icons/dist/add.js';\nimport '@ui5/webcomponents-icons/dist/refresh.js';\nimport './styles.css';\n\nexport default function App() {\n  const [loaded, setLoaded] = useState(0);\n\n  return (\n    <ThemeProvider>\n      <main>\n        <h1>Shipment loading</h1>\n        <section>\n          <p>{loaded} / 10 pallets loaded</p>\n          <Button\n            icon=\"add\"\n            design=\"Emphasized\"\n            onClick={() => setLoaded(loaded + 1)}\n          >\n            Load pallet\n          </Button>\n          <Button icon=\"refresh\" onClick={() => setLoaded(0)}>\n            Reset\n          </Button>\n        </section>\n      </main>\n    </ThemeProvider>\n  );\n}\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.5rem; }\nsection { background: white; border: 1px solid #cbd5e1; border-radius: .65rem; padding: 1rem; }\np { margin-top: 0; font-size: 1.25rem; font-weight: 700; }\nui5-progress-indicator { margin-bottom: 1rem; }\nui5-button { margin-right: .5rem; }\n"
+    },
+    "solution": {
+      "/App.tsx": "import { useState } from 'react';\nimport { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider';\nimport { Button } from '@ui5/webcomponents-react/Button';\nimport { ProgressIndicator } from '@ui5/webcomponents-react/ProgressIndicator';\nimport '@ui5/webcomponents-icons/dist/add.js';\nimport '@ui5/webcomponents-icons/dist/refresh.js';\nimport './styles.css';\n\nconst capacity = 10;\n\nexport default function App() {\n  const [loaded, setLoaded] = useState(0);\n\n  return (\n    <ThemeProvider>\n      <main>\n        <h1>Shipment loading</h1>\n        <section>\n          <p>{loaded} / {capacity} pallets loaded</p>\n          <ProgressIndicator\n            value={(loaded / capacity) * 100}\n            accessibleName=\"Shipment loading\"\n          />\n          <Button\n            icon=\"add\"\n            design=\"Emphasized\"\n            disabled={loaded >= capacity}\n            onClick={() => setLoaded(loaded + 1)}\n          >\n            Load pallet\n          </Button>\n          <Button icon=\"refresh\" onClick={() => setLoaded(0)}>\n            Reset\n          </Button>\n        </section>\n      </main>\n    </ThemeProvider>\n  );\n}\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.5rem; }\nsection { background: white; border: 1px solid #cbd5e1; border-radius: .65rem; padding: 1rem; }\np { margin-top: 0; font-size: 1.25rem; font-weight: 700; }\nui5-progress-indicator { margin-bottom: 1rem; }\nui5-button { margin-right: .5rem; }\n"
+    },
+    "dependencies": {
+      "@ui5/webcomponents-react": "2.20.1",
+      "@ui5/webcomponents": "2.20.5",
+      "@ui5/webcomponents-base": "2.20.5",
+      "@ui5/webcomponents-fiori": "2.20.5",
+      "@ui5/webcomponents-icons": "2.20.5"
+    },
+    "chapter": "08",
+    "chapterTitle": "UI5 Web Components for React",
+    "focusFiles": [
+      "/App.tsx"
+    ]
+  }
+]

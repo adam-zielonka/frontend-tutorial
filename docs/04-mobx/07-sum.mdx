@@ -1,0 +1,39 @@
+---
+title: "4.7. Sum of all counters"
+slug: /04-mobx/07-sum
+sidebar_position: 7
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+One more getter: the sum of all counters.
+
+```ts title="/Store.ts"
+export class Store {
+  // ...
+  // highlight-start
+  get sum(): number {
+    return this.counters.reduce((sum, c) => sum + c.value, 0);
+  }
+  // highlight-end
+}
+```
+
+It reads every counter's `value`, so MobX recalculates it when any counter changes, and when a counter is added or removed. We never store the sum anywhere; we derive it.
+
+Show it above the counters, in a yellow card of its own:
+
+```tsx title="/App.tsx"
+function App() {
+  return <main className="app">
+    {/* highlight-start */}
+    <div className="total">
+      <output>{store.sum}</output>
+    </div>
+    {/* highlight-end */}
+    {store.counters.map(counter => (
+```
+
+<LessonExercise id="04-07-sum" />
+
+Change a few counters, then remove one. The sum follows.

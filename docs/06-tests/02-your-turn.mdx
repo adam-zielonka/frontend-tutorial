@@ -1,0 +1,30 @@
+---
+title: "6.2. Your turn"
+slug: /06-tests/02-your-turn
+sidebar_position: 2
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Please test the rest of the list yourself. For `CounterStore`:
+
+- **ignore invalid input**: start from a value, type something that isn't a number, and check that the value stays.
+- **reset**: any value goes back to 0.
+
+And for `Store`:
+
+- **new store**: one counter, `sum` is 0, and `canAddMoreCounters` is true.
+- **add and remove counters**: `addCounter` stops at four, and `removeCounter` makes room again.
+
+Two matchers you haven't used yet:
+
+```ts
+expect(store.counters).toHaveLength(4);
+expect(store.counters).not.toContain(counter);
+```
+
+`.not` turns any matcher around. Each test creates its own store, so the tests never get in each other's way.
+
+<LessonExercise id="06-02-your-turn" />
+
+When all six tests pass, choose **Show solution** and compare. There's more than one good way to write them.

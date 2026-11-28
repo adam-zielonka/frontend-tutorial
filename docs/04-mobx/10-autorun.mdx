@@ -1,0 +1,31 @@
+---
+title: "4.10. Autorun (Bonus)"
+slug: /04-mobx/10-autorun
+sidebar_position: 10
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Let's also store the counters in localStorage, for the times you open the app without the link. When the URL has no value, the saved one is the fallback:
+
+```ts title="/Store.ts"
+const urlParams = new URLSearchParams(window.location.search);
+// highlight-start
+const saved = localStorage.getItem('counters');
+store.fromString(urlParams.get('value') || saved || '');
+// highlight-end
+```
+
+To save the counters, we use [`autorun`](https://mobx.js.org/reactions.html#autorun). It runs once right away, and again whenever something it read changes. Unlike `reaction`, it has no separate function that says what to watch: it tracks everything it reads.
+
+```ts title="/Store.ts"
+autorun(() => {
+  localStorage.setItem('counters', store.asString);
+});
+```
+
+Add it after the reaction, and add `autorun` to the `mobx` import.
+
+<LessonExercise id="04-10-autorun" />
+
+Do it in your own code (the solution view doesn't survive a reload): change a few counters, then reload this page. The address bar starts empty, but your counters come back.

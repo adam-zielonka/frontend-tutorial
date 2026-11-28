@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Frontend tutorial</title>
+  <rect width="32" height="32" rx="7" fill="#6921ce"/>
+  <path d="M4 4h24v6H10v4h4v6h-4v8H4z" fill="#fff"/>
+  <path d="M18 10h6v18h-6z" fill="#ffbe65"/>
+</svg>

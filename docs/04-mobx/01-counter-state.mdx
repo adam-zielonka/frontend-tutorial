@@ -1,0 +1,37 @@
+---
+title: "4.1. Counter with useState"
+slug: /04-mobx/01-counter-state
+sidebar_position: 1
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Let's start building our counter. It has a place for the value and buttons that change it: −100, −1, 0, +1 and +100. The layout and the yellow cards of the [mobx-example demo](https://adam-zielonka.github.io/mobx-example/) are ready, but the buttons don't do anything yet.
+
+We can use [`useState`](https://react.dev/reference/react/useState) to store the value for this component:
+
+```tsx title="/App.tsx"
+// highlight-next-line
+import { useState } from 'react';
+import './styles.css';
+
+function Counter() {
+  // highlight-next-line
+  const [value, setValue] = useState(0);
+
+  return <div className="counter">
+    {/* highlight-start */}
+    <output>{value}</output>
+    <button onClick={() => setValue(value - 100)}>-100</button>
+    <button onClick={() => setValue(value - 1)}>-1</button>
+    <button onClick={() => setValue(0)}>0</button>
+    <button onClick={() => setValue(value + 1)}>+1</button>
+    <button onClick={() => setValue(value + 100)}>+100</button>
+    {/* highlight-end */}
+  </div>;
+}
+```
+
+<LessonExercise id="04-01-counter-state" />
+
+Click the buttons. It works, but the value is locked inside `Counter`, and we want to reach it from everywhere.

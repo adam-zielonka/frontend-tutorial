@@ -1,0 +1,36 @@
+---
+title: "6.1. Write the first test"
+slug: /06-tests/01-first-test
+sidebar_position: 1
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Let's start with `CounterStore`. The scenarios we want to test are already in `/Store.test.ts` as `test.todo`. Replace the first one with this test:
+
+```ts title="/Store.test.ts"
+test('new counter', () => {
+  const counter = new CounterStore();
+  // highlight-next-line
+  expect(counter.value).toBe(1);
+});
+```
+
+Choose **Run tests**. It fails: we expected 1, but received 0. A new counter starts at 0, so this time the test is wrong, not the store. Change 1 to 0 and run it again. It's worth seeing every new test fail once; a test that can't fail doesn't check anything.
+
+Now the check you did by hand in chapter 4. Replace the next `test.todo`:
+
+```ts title="/Store.test.ts"
+test('add to a typed value', () => {
+  const counter = new CounterStore();
+  counter.setValue('42');
+  counter.add(1);
+  expect(counter.value).toBe(43);
+});
+```
+
+Every test has the same three parts: arrange (create the store), act (call its actions) and assert (check the result with `expect`).
+
+<LessonExercise id="06-01-first-test" />
+
+Run the tests again. Both pass, and the rest of the list is still waiting.

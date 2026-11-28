@@ -1,45 +1,45 @@
+---
+sidebar_position: 20
+---
+
 # 2. Tools around development
 
-## Operation System
+There are differences between operating systems, but my approach is to make my development environment the same on all of them. Linux is the target.
 
-There are some differences between operation system (Windows, MacOS, or base on Linux), but my approach is to make my environment for development similar across operation systems.
+## Windows
 
-### Windows
+Linux and macOS are UNIX-like systems, so what we want on Windows is a UNIX-like space. For years there were many attempts at this (like [Cygwin](https://www.cygwin.com/)), and finally Microsoft made its own: [WSL](https://learn.microsoft.com/en-us/windows/wsl/install). It gives you a Linux space where tools made for UNIX-like systems just work. Keep the project, Node and the terminal together inside it. Microsoft also made [Windows Terminal](https://github.com/microsoft/terminal), which comes with Windows 11.
 
-Let's start with system form Microsoft. Linux and MacOS are UNIX-like systems and what we want on Windows is to have UNIX-like space. For years was develop many solution to solve this problem (like [Cyngwin](https://www.cygwin.com/)), but finally Microsoft create own solution [WSL (Windows Subsystem of Linux)](https://learn.microsoft.com/en-us/windows/wsl/install). And this solution create Linux-base space so we can now use tools created for Unix-like systems. 
+If you stay on plain Windows, turn on *Settings → Privacy & security → For developers → Developer Mode*. pnpm works best with symlinks, and a normal terminal can't create them without it.
 
-Also Microsoft create [Windows Terminal](https://github.com/microsoft/terminal) (now included in newest releases of Windows 11, if you don't have you can install form [GitHub](https://github.com/microsoft/terminal/releases), also in Windows 10).
+## macOS
 
-:::note
-
-If you wanna stay on Windows, you should remember to enable in `Settings` => `Privacy & security` => `For developers` => `Developer mode`. Some tools can relay on that like `pnpm` with symlinks, that are disable in normal mode for not admin terminal.
-
-:::
-
-### MacOS
-
-MacOS is a UNIX-like system so there will be only one change to solve on minor problem. When you try to change name file `name.tsx` to `Name.tsx` this change will be ignored and not committed. So your code will be work only in MacOS, but for example on CI (that base on Linux), your code will be crash.
+macOS is UNIX-like, so there's only one small problem to solve. Rename `name.tsx` to `Name.tsx` and Git ignores the change. Your code works on your Mac and crashes on CI, which runs on Linux. Tell Git that case matters:
 
 ```shell
 git config core.ignorecase false
 ```
 
-The terminal app that I use is [iTerm2](https://iterm2.com/). Included in MacOS terminal have problem with proper render of [Nerd Fonts](https://www.nerdfonts.com/) and this was the one reason that I switch to something else.
+For a rename like that, I let Git do it in two steps: `git mv name.tsx tmp.tsx`, then `git mv tmp.tsx Name.tsx`.
 
-### Linux
+The terminal app I use is [iTerm2](https://iterm2.com/). The built-in Terminal had problems rendering [Nerd Fonts](https://www.nerdfonts.com/), and that's why I switched.
 
-This our target, to make our development environment similar to. Nowadays I didn't use desktop distribution of Linux, but Linux is everywhere: WSL, CI, VPS. So I know a lot but without knowledge about GUI. I am aware of [GNOME](https://www.gnome.org/) and [KDE](https://kde.org/), but I don't have a lot of experience using them.
+## Linux
+
+This is our target, the system we want our environment to be similar to. Nowadays I don't use a desktop Linux distribution, but Linux is everywhere: WSL, CI, VPS. So I know a lot about it, just not about its GUI.
 
 ## Terminal
 
-It's up to you there is a lot of tool in this area, you can find what you need, but what I use is [zsh](https://www.zsh.org/) with [oh-my-zsh](https://ohmyz.sh/) as a shell, with [starship](https://starship.rs/) as a prompt, and of course [Nerd Fonts](https://www.nerdfonts.com) need to be installed.
+It's up to you; there are lots of tools here. Mine is [zsh](https://www.zsh.org/) with [oh-my-zsh](https://ohmyz.sh/), the [Starship](https://starship.rs/) prompt and, of course, a Nerd Font. That's all. When I have a project open in VS Code, I mostly use its built-in terminal.
 
-And that's all, if I have open project in VS Code, i mostly used builtin terminal.
+## [Git](https://git-scm.com/): version control
 
-## [Git](https://git-scm.com/) - Version control
+If you don't know this kind of tool, it's time to catch up. You want to take snapshots of your work, time travel to older versions of your project and back it up to a server. That's what Git is for. Start with [What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F)
 
-If you don't know about this kind of tools it's time to catch up. You probably want have possibility: to create snapshots of your work, to time travel to older version in your project, to backup your project to server. For these things you can use `git`, and you can read more in [Getting Started - What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F)
+## [VS Code](https://code.visualstudio.com/): code editor
 
-## [VS Code](https://code.visualstudio.com/) - Code editor
+It just works, and you can customize and extend it with lots of extensions. It's very popular, so most problems you'll meet are already solved on [Stack Overflow](https://stackoverflow.com/questions/tagged/visual-studio-code).
 
-It's just working and have a lot of possibility of customization and expansion with large amount of extensions. It is very popular, so a lot of problems with this editor you can find solved on [Stack Overflow](https://stackoverflow.com/questions/tagged/visual-studio-code).
+## Lessons
+
+1. [Run it on your computer](./02-development-tools/01-run-it-locally.mdx): take the shipment list from 1.1 to your computer, let TypeScript catch a typo and make your first commit.

@@ -1,0 +1,59 @@
+---
+title: "5.6. Loadings on each ramp"
+slug: /05-shippingboard/06-ramp-loadings
+sidebar_position: 6
+course_illustration: "/course/shippingboard/06-ramp-loadings@2x.png"
+course_illustration_frame: browser
+course_illustration_url: "localhost:5173"
+course_illustration_alt: "The dashboard with loading cards in their ramps: one on B, two on C, three on D and two on E. A, F and G are empty."
+course_illustration_description: "Each ramp shows its own loadings."
+---
+
+Every loading already knows its ramp: `loading.ramp`. Now we need the other direction, the loadings assigned to a particular ramp. Add a getter to `Ramp`:
+
+```ts title="src/store/Ramp.ts"
+import { makeAutoObservable } from "mobx";
+// highlight-start
+import { Loading } from "./Loading";
+import { store } from "./Store";
+// highlight-end
+
+export class Ramp {
+  // ...
+
+  // highlight-start
+  get loadings(): Loading[] {
+    return store.loadings.filter(l => l.ramp === this);
+  }
+  // highlight-end
+}
+```
+
+`loading.ramp` points at the very same object that's in `store.ramps`, so `===` is all we need. Because it's a getter, MobX recalculates it whenever a loading moves to another ramp.
+
+And we can use this in `RampBox` instead of the first loading. The `store` import there isn't needed anymore, so remove it:
+
+```tsx title="src/components/RampBox.tsx"
+    <main>
+      // highlight-start
+      {ramp.loadings.map(l =>
+        <LoadingBox key={l.id} loading={l}/>)}
+      // highlight-end
+    </main>
+```
+
+In the end we can handle the click to open the loading details. Table rows already call `openLoadingDialog`, so a card opens the same dialog:
+
+```tsx title="src/components/LoadingBox.tsx"
+// highlight-next-line
+import { store } from "../store/Store";
+
+// ...
+
+  // highlight-start
+  return <Card className="Loading" elevation={Elevation.TWO} interactive
+    onClick={() => store.ui.openLoadingDialog(loading)}>
+  // highlight-end
+```
+
+Open 0007703 on ramp C, choose ramp A and close the dialog. The card is now on A, and the table shows A too.

@@ -1,0 +1,57 @@
+---
+title: "4.9. Reaction (Bonus)"
+slug: /04-mobx/09-reaction
+sidebar_position: 9
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Let's store the counters in the URL params, so a link or a reload brings them back. First the store learns to turn its counters into text and back. A counter can now start with a value, so the constructor takes one:
+
+```ts title="/Store.ts"
+export class CounterStore {
+  id = nextId++;
+  value = 0;
+
+  // highlight-start
+  constructor(value = 0) {
+    this.value = value;
+    // highlight-end
+    makeAutoObservable(this);
+  }
+  // ...
+}
+
+export class Store {
+  // ...
+  // highlight-start
+  get asString(): string {
+    return this.counters.map(c => c.value).join(';');
+  }
+
+  fromString = (value: string) => {
+    this.counters = value.split(';').map(v =>
+      isNaN(+v) ? new CounterStore() : new CounterStore(+v));
+  };
+  // highlight-end
+}
+```
+
+Below `export const store`, read the URL once. Then a [`reaction`](https://mobx.js.org/reactions.html#reaction) writes it back: the first function says what to watch, and the second runs when that changes.
+
+```ts title="/Store.ts"
+const urlParams = new URLSearchParams(window.location.search);
+store.fromString(urlParams.get('value') || '');
+
+reaction(() => store.asString, value => {
+  const urlParams = new URLSearchParams(window.location.search);
+  urlParams.set('value', value);
+  window.history.replaceState({}, '', `?${urlParams}`);
+});
+```
+
+Add `reaction` to the `mobx` import.
+
+<LessonExercise id="04-09-reaction" />
+
+Click a few buttons and add a counter, then watch the address bar above the preview. The counters are in the URL now; `%3B` is an encoded `;`.

@@ -1,0 +1,59 @@
+---
+title: "5.7. Add status to RampBox"
+slug: /05-shippingboard/07-ramp-status
+sidebar_position: 7
+course_illustration: "/course/shippingboard/07-ramp-status@2x.png"
+course_illustration_frame: browser
+course_illustration_url: "localhost:5173"
+course_illustration_alt: "The dashboard with status colors: B is green (loaded), C and D are yellow (in progress), E is red (one loading not started), A, F and G stay gray."
+course_illustration_description: "The first matching status wins: E is red."
+---
+
+A ramp can have several loadings at different stages. Which color should it get? That's a question for the model, not for the component:
+
+```ts title="src/store/Ramp.ts"
+// highlight-next-line
+export type Status = "empty" | "loaded" | "progress" | "not-started" | "";
+
+export class Ramp {
+  // ...
+
+  // highlight-start
+  get isEmpty(): boolean {
+    return !this.loadings.length;
+  }
+
+  get isLoaded(): boolean {
+    return !this.loadings.some(l => !l.isLoaded);
+  }
+
+  get isInProgress(): boolean {
+    return this.loadings.some(l => l.isInProgress);
+  }
+
+  get isSomeNotStarted(): boolean {
+    return this.loadings.some(l => !l.isStarted);
+  }
+
+  get status(): Status {
+    if (this.isEmpty) return "empty";
+    if (this.isLoaded) return "loaded";
+    if (this.isSomeNotStarted) return "not-started";
+    if (this.isInProgress) return "progress";
+
+    return "";
+  }
+  // highlight-end
+}
+```
+
+The order of the checks matters. An empty ramp has no loading that isn't loaded, so `isLoaded` is true for it too. That's why `isEmpty` goes first. Now look at ramp E: 0 of 42 and 3 of 29. One loading hasn't started, one is moving, so both `isSomeNotStarted` and `isInProgress` are true. Red should win, so `isSomeNotStarted` goes first. (`isInProgress` can't tell them apart anyway: `picked !== pallets` is true for 0 of 42 too.)
+
+Add the status as a class in `RampBox`. The colors are already in `Ramp.scss`:
+
+```tsx title="src/components/RampBox.tsx"
+    // highlight-next-line
+    <main className={ramp.status}>
+```
+
+After a reload, B is green, C and D are yellow, E is red, and the empty A, F and G stay gray.

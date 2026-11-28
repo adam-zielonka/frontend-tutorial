@@ -1,0 +1,35 @@
+[
+  {
+    "id": "01-01-shipment-shape",
+    "title": "Describe a shipment with types",
+    "doc": "01-tool-set/01-shipment-shape",
+    "objective": "Add a typed priority to every shipment, show it in the list, then see what the preview does with a typo.",
+    "tasks": [
+      "Add priority: 'standard' | 'express' to the Shipment interface.",
+      "Give S-101 express priority and the other two standard, and show the priority in each list item.",
+      "Misspell express on purpose: the preview still renders it, but pnpm build fails."
+    ],
+    "hints": [
+      "The field is required, so every record in the array needs a priority.",
+      "Inside the list item, shipment is the current record: {shipment.priority}."
+    ],
+    "activeFile": "/shipments.ts",
+    "files": {
+      "/App.tsx": "import { shipments } from './shipments';\nimport './styles.css';\n\nexport default function App() {\n  return (\n    <main>\n      <h1>Shipments</h1>\n      <ul>\n        {shipments.map(shipment => (\n          <li key={shipment.id}>\n            <strong>{shipment.id}</strong> {shipment.customer}: {shipment.pallets} pallets, {shipment.status}\n            {/* TODO: show the priority */}\n          </li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "/shipments.ts": "export interface Shipment {\n  id: string;\n  customer: string;\n  pallets: number;\n  status: 'ready' | 'loading';\n  // TODO: add priority\n}\n\nexport const shipments: Shipment[] = [\n  {\n    id: 'S-101',\n    customer: 'North Market',\n    pallets: 8,\n    status: 'ready',\n  },\n  {\n    id: 'S-102',\n    customer: 'Harbor Foods',\n    pallets: 5,\n    status: 'loading',\n  },\n  {\n    id: 'S-103',\n    customer: 'City Shop',\n    pallets: 3,\n    status: 'ready',\n  },\n];\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 52rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.65rem; }\nli { margin-block: .5rem; }\n"
+    },
+    "solution": {
+      "/App.tsx": "import { shipments } from './shipments';\nimport './styles.css';\n\nexport default function App() {\n  return (\n    <main>\n      <h1>Shipments</h1>\n      <ul>\n        {shipments.map(shipment => (\n          <li key={shipment.id}>\n            <strong>{shipment.id}</strong> {shipment.customer}: {shipment.pallets} pallets, {shipment.status}\n            <span> · {shipment.priority}</span>\n          </li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "/shipments.ts": "export interface Shipment {\n  id: string;\n  customer: string;\n  pallets: number;\n  status: 'ready' | 'loading';\n  priority: 'standard' | 'express';\n}\n\nexport const shipments: Shipment[] = [\n  {\n    id: 'S-101',\n    customer: 'North Market',\n    pallets: 8,\n    status: 'ready',\n    priority: 'express',\n  },\n  {\n    id: 'S-102',\n    customer: 'Harbor Foods',\n    pallets: 5,\n    status: 'loading',\n    priority: 'standard',\n  },\n  {\n    id: 'S-103',\n    customer: 'City Shop',\n    pallets: 3,\n    status: 'ready',\n    priority: 'standard',\n  },\n];\n",
+      "/styles.css": ":root { font-family: system-ui, sans-serif; color: #172c45; background: #f3f6fa; }\nbody { margin: 0; }\nmain { max-width: 52rem; margin: 0 auto; padding: 1.5rem; }\nh1 { font-size: 1.65rem; }\nli { margin-block: .5rem; }\n"
+    },
+    "dependencies": {},
+    "chapter": "01",
+    "chapterTitle": "Explain the tool set",
+    "focusFiles": [
+      "/shipments.ts",
+      "/App.tsx"
+    ]
+  }
+]

@@ -1,0 +1,46 @@
+---
+title: "8.3. Progress and capacity"
+slug: /08-ui5/03-progress-and-capacity
+sidebar_position: 3
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+The shipment fits ten pallets, but the counter happily goes on to eleven. Let's show how full it is and stop at ten.
+
+[`ProgressIndicator`](https://ui5.github.io/webcomponents-react/v2/?path=/docs/data-display-progressindicator--docs) draws the bar. Its `value` is a percentage from 0 to 100, so turn the count into one. Give the ten a name, `capacity`, and use it everywhere. When `loaded` reaches it, `disabled` switches Load pallet off.
+
+```tsx title="/App.tsx"
+import { Button } from '@ui5/webcomponents-react/Button';
+// highlight-next-line
+import { ProgressIndicator } from '@ui5/webcomponents-react/ProgressIndicator';
+import '@ui5/webcomponents-icons/dist/add.js';
+import '@ui5/webcomponents-icons/dist/refresh.js';
+import './styles.css';
+
+// highlight-next-line
+const capacity = 10;
+```
+
+```tsx title="/App.tsx"
+// highlight-start
+<p>{loaded} / {capacity} pallets loaded</p>
+<ProgressIndicator
+  value={(loaded / capacity) * 100}
+  accessibleName="Shipment loading"
+/>
+// highlight-end
+<Button
+  icon="add"
+  design="Emphasized"
+  // highlight-next-line
+  disabled={loaded >= capacity}
+  onClick={() => setLoaded(loaded + 1)}
+>
+  Load pallet
+</Button>
+```
+
+<LessonExercise id="08-03-progress-and-capacity" />
+
+Load until the bar is full. At ten the button stops, and Reset starts a new shipment.

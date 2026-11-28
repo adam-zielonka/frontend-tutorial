@@ -1,133 +1,17 @@
+---
+sidebar_position: 60
+---
+
 # 6. Tests
 
-Let's start with `mobx-example` project.
+In chapter 4 we checked the counters by hand: type 42, click **+1**, see 43. After the next change in the store, you'd have to click through everything again. Tests can do that clicking for us.
 
-## Preparing workspace
+We use [Vitest](https://vitest.dev/). It reuses the Vite setup the app already has. This is also where keeping the state in MobX classes pays off: a store is just a class, so a test can create one, call its actions and check the values without rendering any React.
 
-To start working on this project you have two option: development using local or online editor:
+The counter store from chapter 4 is already here. **Run tests** runs your tests right in the page.
 
-1. Online Editor
-    - Just go to [**stackblitz**](https://stackblitz.com/github/adam-zielonka/mobx-example/tree/create-tests)
-2. Local development
-    - Clone repo from [**mobx-example**](https://github.com/adam-zielonka/mobx-example/tree/create-tests) and set branch to `create-tests`. You can use this command: 
-    ```shell
-    git clone --branch create-tests https://github.com/adam-zielonka/mobx-example.git
-    ```
-    - Open vs code for this project, if you still in terminal you can use this command:
-    ```shell
-    code mobx-example
-    ```
-    - Install dependencies:
-    ```
-    npm install
-    ```
-    - Run dev server:
-    ```
-    npm dev
-    ```
+## Lessons
 
-
-## Install tools for testing
-
-```shell
-pnpm add vitest happy-dom
-```
-
-- [vitest](https://vitest.dev/) - tools that allow write and run out test
-- [happy-dom](https://github.com/capricorn86/happy-dom) - emulates browser environment by providing Browser API
-
-## Configure
-
-We can add config to `vite.config.ts` or create dedicate file for test environment config. In this case we use shared config:
-
-```ts title="vite.config.ts"
-// highlight-next-line
-import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  build: {
-    sourcemap: true,
-  },
-  // highlight-start
-  test: {
-    environment: "happy-dom",
-  }
-  // highlight-end
-});
-```
-
-
-## Write tests
-
-```ts title="src/Store.test.ts"
-import { describe, test, expect } from "vitest";
-import { CounterStore } from "./Store";
-
-describe("CounterStore", () => {
-  test("new counter", () => {
-    const counter = new CounterStore();
-    expect(counter.value).toBe(1);
-  });
-});
-```
-
-## Run test
-
-
-```
-pnpm vitest
-```
-
-or if you using npm you need to add to `package.json`
-
-```json title="package.json"
-{
-  //...
-  "scripts": {
-    //...
-    "test": "vitest"
-  },
-  //...
-}
-
-```
-
-```
-npm run test
-```
-
-## Exercises
-
-Please test this scenario for `CounterStore`:
-
-- test adding valid/invalid input 
-- test reset
-
-And also for `Store`:
-
-- test creation of Store
-- test adding/deleting counters (check limitation)
-
-## Coverage
-
-```shell
-pnpm add @vitest/coverage-c8
-```
-
-```json title="package.json"
-{
-  //...
-  "scripts": {
-    //...
-    "test-coverage": "pnpm vitest run --coverage",
-  },
-  //...
-}
-```
-
-## End-to-end testing
-
-If we wanna test in the way user use application we can use [playwright](https://playwright.dev/)
+1. [Write the first test](./06-tests/01-first-test.mdx)
+2. [Your turn](./06-tests/02-your-turn.mdx)
+3. [More testing (Bonus)](./06-tests/03-more-testing.mdx)

@@ -1,0 +1,36 @@
+---
+title: "4.6. Action for deleting"
+slug: /04-mobx/06-delete
+sidebar_position: 6
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+If we can add counters, we should also be able to remove them. The action keeps every counter except the one we pass:
+
+```ts title="/Store.ts"
+export class Store {
+  // ...
+  // highlight-start
+  removeCounter = (counter: CounterStore) => {
+    this.counters = this.counters.filter(c => c !== counter);
+  };
+  // highlight-end
+}
+```
+
+`Counter` can reach the store directly, so the **X** button calls the action itself. No callback props needed:
+
+```tsx title="/App.tsx"
+  return <div className="counter">
+    <output>{value}</output>
+    {/* highlight-start */}
+    <button className="remove" aria-label="Remove"
+      onClick={() => store.removeCounter(counter)}>X</button>
+    {/* highlight-end */}
+    <button onClick={() => add(-100)}>-100</button>
+```
+
+<LessonExercise id="04-06-delete" />
+
+Add counters until the **+** disappears, then remove one. The **+** comes back on its own, because `canAddMoreCounters` follows the list.

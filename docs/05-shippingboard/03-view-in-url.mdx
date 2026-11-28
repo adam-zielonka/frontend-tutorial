@@ -1,0 +1,38 @@
+---
+title: "5.3. Add view to URL params"
+slug: /05-shippingboard/03-view-in-url
+sidebar_position: 3
+course_illustration: "/course/shippingboard/03-view-in-url@2x.png"
+course_illustration_frame: browser
+course_illustration_url: "localhost:5173/?view=loadings"
+course_illustration_alt: "The address localhost:5173/?view=loadings opens the loadings table with the Loadings button active."
+course_illustration_description: "A link with view=loadings opens the table."
+---
+
+Choose Loadings and reload the page: you're back on the dashboard. The selected loading doesn't have this problem. Open a row, reload, and the dialog is still there, because `UI.init` reads `loading` from the URL and a reaction writes it back. Let's do the same for the view:
+
+```ts title="src/store/UI.ts"
+  init = () => {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+
+    // highlight-start
+    const view = urlSearchParams.get("view");
+    if (view === "loadings") {
+      this.view = "loadings";
+    }
+    // highlight-end
+
+    const loadingId = urlSearchParams.get("loading");
+    // ...
+
+    // highlight-start
+    reaction(() => this.view,
+      view => addQueryParam("view", view, "dashboard"));
+    // highlight-end
+    reaction(() => this.selectedLoading, loading => addQueryParam("loading", loading?.id ?? "", ""));
+  };
+```
+
+When the app starts, we only check for `loadings`. Anything else means the dashboard, our default. A [reaction](https://mobx.js.org/reactions.html#reaction) runs its second function every time the value returned by the first one changes. `addQueryParam` is already in the file. It puts the value into the URL, or removes it when it equals the default, so the dashboard needs no parameter at all.
+
+Now you can send someone a link straight to the table: `http://localhost:5173/?view=loadings`.

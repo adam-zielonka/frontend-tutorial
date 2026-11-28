@@ -1,57 +1,46 @@
-# 1. Explain the Tool Set
+---
+sidebar_position: 10
+---
 
-You should know some things about tools that are used during this training, but you should also be aware that this Tool Set can be valid in 2023, and probably will be working in future, there are some big possibilities that new tools arrive and change how we work. You should keep eye on [State of JavaScript](https://stateofjs.com/en-us/), to see which tools are on a top.
+# 1. Explain the tool set
 
-## [Node.js](https://nodejs.org/en/) - Engine for tools
+Let me show you the tools we use. This is our tool set in 2026. It will probably keep working for a while, but new tools arrive and change how we work, so keep an eye on [State of JavaScript](https://stateofjs.com/) to see which ones are on top.
 
-Let's start with node.js. From the project [website](https://nodejs.org/en/):
+## [Node.js](https://nodejs.org/): engine for tools
 
-> Node.js® is an open-source, cross-platform JavaScript runtime environment.
+Most tools we use to build web apps are written in JavaScript, and Node.js runs them. It isn't the best runtime, but it is the most popular. There are alternatives like [Deno](https://deno.com/) and [Bun](https://bun.sh/), but our tools didn't migrate to them.
 
-Most tools (that we will be use) to build web apps are created in JS, and Node.js is a runtime to run this tools. It isn't the best runtime, but it is the most popular. We have some alternatives like [deno](https://deno.land/) or [bun](https://bun.sh/), but the tools that we use, didn't migrate to them.
+Don't install Node from its website. With one project that's fine. But once you start new projects and still support old ones, you'll have trouble, because old projects won't run on a newer Node. Use a version manager. I used [nodenv](https://github.com/nodenv/nodenv): it's light and fast, and a project only needs a `.node-version` file. For my newest projects I let pnpm do it: [`pnpm runtime set node 24`](https://pnpm.io/cli/runtime) writes the version into `package.json`, and pnpm downloads it in the background.
 
-How to start with node.js? You can just go to main page of project [nodejs.org](https://nodejs.org/en/) and download one of the version: LTS or Current. Current is the latest release with all new features and you should choose this version if you planning use them. LTS provide longer time for support and good for project that need to survive more than year.
+## [pnpm](https://pnpm.io/): package manager
 
-But you shouldn't install node form this website. When you start working of one project it is not a problem, but if you working new ones and support old ones, you will have trouble, because older projects won't be able to work on newer version of node.
+The big advantage of JavaScript is the npm registry: a huge amount of packages you can use in your project in minutes. That's what package managers are for. The default one is npm. It's stable and it works, but it has problems with `node_modules`, like every project keeping its own copy of the same libraries. For my newest projects I use pnpm, because it solves them ([pnpm motivation](https://pnpm.io/motivation)) and adds features that help during development, like managing Node versions or [patching a dependency](https://pnpm.io/cli/patch).
 
-There is solution: Node version management tool. I used [nodenv](https://github.com/nodenv/nodenv), it is light, work pretty fast, and what I need to do with all my project it is to add file `.node-version` with version number as a value. `nodenv install` and version for this project will be downloaded. But for newest project I use `pnpm` as package manager (I explain this later) that also provider functionality for node version management, in very simpler way, only needing to be added property [`use-node-version`](https://pnpm.io/npmrc#use-node-version) to `.npmrc` we don't need to do anything else. `pnpm` take care to download proper version in the background.
+## [Vite](https://vite.dev/): frontend tool
 
-Of course if you starting from scratch and you want generate some project, you can setup global version of node using `nodenv global 18.12.1` or [`pnpm env use --global 18.12.1`](https://pnpm.io/cli/env) that will be used in that cases.
+Vite serves your code during development and bundles JavaScript, CSS and other assets for production. You can learn more from the video [Vite in 100 Seconds](https://www.youtube.com/watch?v=KCrXgy8qtjM). Remember one thing: Vite removes TypeScript types, but it doesn't check them.
 
-## [PNPM](https://pnpm.io/) - Package manager
+## [TypeScript](https://www.typescriptlang.org/): language
 
-The big advantage of JS development is [`npm`](https://www.npmjs.com/) registry, that contain very large amount of code packages, that you can easily use in your project. That's what package managers are for. The default one is [`npm`](https://www.npmjs.com/package/npm), it's stable and working, but have some problems with `node_modules` like for each project can exist the same set of libraries (and some of this problem are under development). But second amazing thing around JS world are alternatives like: [`yarn`](https://yarnpkg.com/) and [`pnpm`](https://pnpm.io/).
+> TypeScript is JavaScript with syntax for types.
 
-For newest project I use [`pnpm`](https://pnpm.io/), because solve problems of `node_modules` (you can read more in [pnpm motivation](https://pnpm.io/motivation)), but also add some features that help during development, like: [managing Node.js versions](https://pnpm.io/npmrc#use-node-version), [patching dependencies](https://pnpm.io/cli/patch).
+When I started working in my team, our first frontend projects were written in JavaScript. At first we didn't see the problems. They showed up over the next years, and TypeScript shows you these errors during development:
 
+- **Fancy code.** Strange code that doesn't explain itself. You can type any fancy code you write in JavaScript, but when something is difficult to type, a red flag should go up in your mind: rewrite it.
+- **What do I have here?** You need to display a new piece of information and don't know if it's already there, so you debug just to add a small thing.
+- **Typos.** Information was missing because a field in a class had a different name.
+- **Autocomplete.** In JavaScript it's more like guessing. In TypeScript it's real.
 
-:::note
+All this has a cost. You need to learn how to type, and at the beginning you'll be much slower. (In my case, I typed too much.)
 
-If you decided to stay on Windows with environment, you should remember to enable in `Settings` => `Privacy & security` => `For developers` => `Developer mode`. `pnpm` relay on symlinks, that are disable in normal mode for not admin terminal. 
+## [React](https://react.dev/) and [MobX](https://mobx.js.org/)
 
-:::
+> React: the library for web and native user interfaces.
+>
+> MobX: simple, scalable state management.
 
-## [Vite](https://vitejs.dev/) - Frontend Tool
+You'll meet them properly in chapters 3 and 4.
 
-And the last kind of tools that you need to know is frontend tool such as [Vite](https://vitejs.dev/). This tool allow you to serve your code during development, and bundle js, css and other assets together for production. You can learn more from video [Vite in 100 Seconds](https://www.youtube.com/watch?v=KCrXgy8qtjM)
+## Lessons
 
-## [TypeScript](https://www.typescriptlang.org/) - Language
-
-> `TypeScript` is `JavaScript` with syntax for types.
-
-When I started working at my team we the first fronted projects was done in `JavaScript` and at first we didn't see problems that show up in next years, that `TypeScript` show you this errors during development. 
-
-- Fancy code - Strange coding that isn't self explaining. Using `TS` you can describe all fancy code that you can write in `JS`, but when is difficult to type something, the red flag in your mind should appear and code should be rewritten.
-- What I have in that place - something you need display new information, and we don't know if that info already is in that place and debugging is needed to add small info.
-- Typos - There were some missing info because the field in an class have different name.
-- Auto complete in `JS` more like guessing - in `TS` is real.
-
-But all this features have a cost: you need to learn how to type, for beginning development in `TS` will be much slower (in my case I typed to much).
-
-## [React](https://react.dev/) - for building user interfaces
-
-> The library for web and native user interfaces
-
-## [MobX](https://mobx.js.org/) - for state management
-
-> Simple, scalable state management.
+1. [Describe a shipment with types](./01-tool-set/01-shipment-shape.mdx): a warm-up in the browser. Add a typed field, then see what the preview does with a typo.

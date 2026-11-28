@@ -1,0 +1,51 @@
+---
+title: "8.4. More exercises"
+slug: /08-ui5/04-more-exercises
+sidebar_position: 4
+course_illustration: "/course/ui5/loading-screen@2x.png"
+course_illustration_alt: "The loading screen from this chapter running locally: the heading Shipment loading, 6 / 10 pallets loaded, a progress bar at 60%, a blue Load pallet button with a plus icon and a Reset button with a refresh icon."
+course_illustration_description: "The loading screen from this chapter, running with pnpm dev."
+course_illustration_frame: browser
+course_illustration_url: "localhost:5173"
+---
+
+There is much more in the library than buttons. Pick a component and add it to your loading screen:
+
+- add one of the charts: [BulletChart](https://ui5.github.io/webcomponents-react/v2/?path=/docs/charts-bulletchart--docs) (charts have their own package, `@ui5/webcomponents-react-charts`)
+- add a table: [AnalyticalTable](https://ui5.github.io/webcomponents-react/v2/?path=/docs/data-display-analyticaltable--docs)
+- add a wizard: [Wizard](https://ui5.github.io/webcomponents-react/v2/?path=/docs/layouts-floorplans-wizard--docs)
+- add a dialog: [Dialog](https://ui5.github.io/webcomponents-react/v2/?path=/docs/modals-popovers-dialog--docs)
+
+## In your own project
+
+Create a project as in [3.2](../03-react-basics/02-create-your-project.mdx) and add the UI5 packages:
+
+```shell
+pnpm create vite my-ui5-app --template react-ts
+cd my-ui5-app
+pnpm add @ui5/webcomponents @ui5/webcomponents-react \
+  @ui5/webcomponents-fiori @ui5/webcomponents-icons
+pnpm dev
+```
+
+In `src/main.tsx`, wrap `App` with `ThemeProvider`, once for the whole app, and remove the template's `import './index.css'`: the styles from 8.3 replace it.
+
+```tsx title="src/main.tsx"
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+// highlight-next-line
+import { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    // highlight-start
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+    // highlight-end
+  </StrictMode>,
+)
+```
+
+Then copy `App.tsx` and `styles.css` from [8.3](./03-progress-and-capacity.mdx) into `src/`, and drop the `ThemeProvider` from `App`: `main.tsx` has it now.

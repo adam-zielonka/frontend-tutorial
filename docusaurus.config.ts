@@ -1,6 +1,10 @@
-import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+
+// One code theme for both colour modes: only the plain colours, as --ft-* variables from src/css/custom.css,
+// which switch with the theme. Tokens get no inline style, so the class rules in custom.css colour them
+// with the same roles as the editor.
+const codeTheme = {plain: {color: 'var(--ft-code-plain)', backgroundColor: 'var(--ft-code-bg)'}, styles: []};
 
 const config: Config = {
   title: "Frontend tutorial",
@@ -8,7 +12,7 @@ const config: Config = {
   baseUrl: "/frontend-tutorial",
   onBrokenLinks: "throw",
   onBrokenMarkdownLinks: "warn",
-  favicon: "img/logo.png",
+  favicon: "img/favicon.svg",
 
   organizationName: "adam-zielonka",
   projectName: "frontend-tutorial",
@@ -18,12 +22,16 @@ const config: Config = {
     locales: ["en"],
   },
 
+  plugins: [require.resolve("./scripts/browser-test-assets.cjs")],
+
   presets: [
     [
       'classic',
       {
         docs: {
           path: "./docs",
+          sidebarPath: require.resolve("./sidebars.ts"),
+          numberPrefixParser: false,
           routeBasePath: "/",
           editUrl:
             "https://github.com/adam-zielonka/frontend-tutorial/blob/main/",
@@ -48,7 +56,7 @@ const config: Config = {
       title: "Frontend tutorial",
       logo: {
         alt: "Frontend tutorial logo",
-        src: "img/logo.png",
+        src: "img/logo.svg",
       },
       items: [
         {
@@ -62,13 +70,13 @@ const config: Config = {
     //   id: "workinprogress",
     //   content: "This tutorial is work in progress. Please be patient. Some mistakes may occur." +
     //     " Final result can be different than presented here.",
-    //   backgroundColor: "#4a1790",
-    //   textColor: "#d5b1ff",
+    //   backgroundColor: "var(--ft-accent-solid)",
+    //   textColor: "var(--ft-on-solid)",
     //   isCloseable: false,
     // },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: codeTheme,
+      darkTheme: codeTheme,
     },
   } satisfies Preset.ThemeConfig,
 };

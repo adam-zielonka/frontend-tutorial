@@ -1,0 +1,34 @@
+---
+title: "4.3. Second spell: observer"
+slug: /04-mobx/03-second-spell
+sidebar_position: 3
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+The counter doesn't change, because we need to tell MobX that this component uses our store. We do that with the second spell, [`observer`](https://mobx.js.org/react-integration.html):
+
+```tsx title="/App.tsx"
+// highlight-next-line
+import { observer } from 'mobx-react-lite';
+import { store } from './Store';
+import './styles.css';
+
+// highlight-next-line
+const Counter = observer(() => {
+  const { value, add, reset } = store;
+
+  return <div className="counter">
+    {/* ... */}
+  </div>;
+// highlight-next-line
+});
+```
+
+`observer` remembers which state the component read while rendering and renders it again when that state changes. The `console.log` in `add` has done its job, so delete it.
+
+And this is all the magic you need to start working with MobX. But it isn't everything.
+
+<LessonExercise id="04-03-second-spell" />
+
+Click the buttons. Now it works.

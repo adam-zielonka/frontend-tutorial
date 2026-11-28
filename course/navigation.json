@@ -1,0 +1,253 @@
+[
+  {
+    "id": "01-tool-set/01-shipment-shape",
+    "path": "01-tool-set/01-shipment-shape",
+    "title": "Describe a shipment with types",
+    "chapter": "01",
+    "step": 1,
+    "exerciseId": "01-01-shipment-shape"
+  },
+  {
+    "id": "02-development-tools/01-run-it-locally",
+    "path": "02-development-tools/01-run-it-locally",
+    "title": "Run it on your computer",
+    "chapter": "02",
+    "step": 1
+  },
+  {
+    "id": "03-react-basics/01-follow-the-page",
+    "path": "03-react-basics/01-follow-the-page",
+    "title": "Follow the page into App",
+    "chapter": "03",
+    "step": 1,
+    "exerciseId": "03-01-follow-the-page"
+  },
+  {
+    "id": "03-react-basics/02-create-your-project",
+    "path": "03-react-basics/02-create-your-project",
+    "title": "Create your own project",
+    "chapter": "03",
+    "step": 2
+  },
+  {
+    "id": "04-mobx/01-counter-state",
+    "path": "04-mobx/01-counter-state",
+    "title": "Counter with useState",
+    "chapter": "04",
+    "step": 1,
+    "exerciseId": "04-01-counter-state"
+  },
+  {
+    "id": "04-mobx/02-first-spell",
+    "path": "04-mobx/02-first-spell",
+    "title": "Create store + first spell",
+    "chapter": "04",
+    "step": 2,
+    "exerciseId": "04-02-first-spell"
+  },
+  {
+    "id": "04-mobx/03-second-spell",
+    "path": "04-mobx/03-second-spell",
+    "title": "Second spell: observer",
+    "chapter": "04",
+    "step": 3,
+    "exerciseId": "04-03-second-spell"
+  },
+  {
+    "id": "04-mobx/04-global-store",
+    "path": "04-mobx/04-global-store",
+    "title": "Global store + action for adding",
+    "chapter": "04",
+    "step": 4,
+    "exerciseId": "04-04-global-store"
+  },
+  {
+    "id": "04-mobx/05-limit",
+    "path": "04-mobx/05-limit",
+    "title": "Limit number of counters",
+    "chapter": "04",
+    "step": 5,
+    "exerciseId": "04-05-limit"
+  },
+  {
+    "id": "04-mobx/06-delete",
+    "path": "04-mobx/06-delete",
+    "title": "Action for deleting",
+    "chapter": "04",
+    "step": 6,
+    "exerciseId": "04-06-delete"
+  },
+  {
+    "id": "04-mobx/07-sum",
+    "path": "04-mobx/07-sum",
+    "title": "Sum of all counters",
+    "chapter": "04",
+    "step": 7,
+    "exerciseId": "04-07-sum"
+  },
+  {
+    "id": "04-mobx/08-value-to-input",
+    "path": "04-mobx/08-value-to-input",
+    "title": "Value to input",
+    "chapter": "04",
+    "step": 8,
+    "exerciseId": "04-08-value-to-input"
+  },
+  {
+    "id": "04-mobx/09-reaction",
+    "path": "04-mobx/09-reaction",
+    "title": "Reaction (Bonus)",
+    "chapter": "04",
+    "step": 9,
+    "exerciseId": "04-09-reaction"
+  },
+  {
+    "id": "04-mobx/10-autorun",
+    "path": "04-mobx/10-autorun",
+    "title": "Autorun (Bonus)",
+    "chapter": "04",
+    "step": 10,
+    "exerciseId": "04-10-autorun"
+  },
+  {
+    "id": "05-shippingboard/01-prepare-workspace",
+    "path": "05-shippingboard/01-prepare-workspace",
+    "title": "Preparing workspace",
+    "chapter": "05",
+    "step": 1
+  },
+  {
+    "id": "05-shippingboard/02-view-in-ui-store",
+    "path": "05-shippingboard/02-view-in-ui-store",
+    "title": "Store info about view",
+    "chapter": "05",
+    "step": 2
+  },
+  {
+    "id": "05-shippingboard/03-view-in-url",
+    "path": "05-shippingboard/03-view-in-url",
+    "title": "Add view to URL params",
+    "chapter": "05",
+    "step": 3
+  },
+  {
+    "id": "05-shippingboard/04-ramp-box",
+    "path": "05-shippingboard/04-ramp-box",
+    "title": "Create RampBox",
+    "chapter": "05",
+    "step": 4
+  },
+  {
+    "id": "05-shippingboard/05-loading-box",
+    "path": "05-shippingboard/05-loading-box",
+    "title": "Create LoadingBox",
+    "chapter": "05",
+    "step": 5
+  },
+  {
+    "id": "05-shippingboard/06-ramp-loadings",
+    "path": "05-shippingboard/06-ramp-loadings",
+    "title": "Loadings on each ramp",
+    "chapter": "05",
+    "step": 6
+  },
+  {
+    "id": "05-shippingboard/07-ramp-status",
+    "path": "05-shippingboard/07-ramp-status",
+    "title": "Add status to RampBox",
+    "chapter": "05",
+    "step": 7
+  },
+  {
+    "id": "05-shippingboard/08-details-occupancy",
+    "path": "05-shippingboard/08-details-occupancy",
+    "title": "Ramp status and quantity in details",
+    "chapter": "05",
+    "step": 8
+  },
+  {
+    "id": "06-tests/01-first-test",
+    "path": "06-tests/01-first-test",
+    "title": "Write the first test",
+    "chapter": "06",
+    "step": 1,
+    "exerciseId": "06-01-first-test"
+  },
+  {
+    "id": "06-tests/02-your-turn",
+    "path": "06-tests/02-your-turn",
+    "title": "Your turn",
+    "chapter": "06",
+    "step": 2,
+    "exerciseId": "06-02-your-turn"
+  },
+  {
+    "id": "06-tests/03-more-testing",
+    "path": "06-tests/03-more-testing",
+    "title": "More testing (Bonus)",
+    "chapter": "06",
+    "step": 3
+  },
+  {
+    "id": "07-fetch/01-await",
+    "path": "07-fetch/01-await",
+    "title": "Fetch using await",
+    "chapter": "07",
+    "step": 1,
+    "exerciseId": "07-01-await"
+  },
+  {
+    "id": "07-fetch/02-then",
+    "path": "07-fetch/02-then",
+    "title": "Fetch using then",
+    "chapter": "07",
+    "step": 2,
+    "exerciseId": "07-02-then"
+  },
+  {
+    "id": "07-fetch/03-store",
+    "path": "07-fetch/03-store",
+    "title": "Fixing store",
+    "chapter": "07",
+    "step": 3,
+    "exerciseId": "07-03-store"
+  },
+  {
+    "id": "07-fetch/04-shippingboard",
+    "path": "07-fetch/04-shippingboard",
+    "title": "Do it in ShippingBoard",
+    "chapter": "07",
+    "step": 4
+  },
+  {
+    "id": "08-ui5/01-provider-and-button",
+    "path": "08-ui5/01-provider-and-button",
+    "title": "Swap in a UI5 Button",
+    "chapter": "08",
+    "step": 1,
+    "exerciseId": "08-01-provider-and-button"
+  },
+  {
+    "id": "08-ui5/02-icon-and-design",
+    "path": "08-ui5/02-icon-and-design",
+    "title": "Add an icon and a design",
+    "chapter": "08",
+    "step": 2,
+    "exerciseId": "08-02-icon-and-design"
+  },
+  {
+    "id": "08-ui5/03-progress-and-capacity",
+    "path": "08-ui5/03-progress-and-capacity",
+    "title": "Progress and capacity",
+    "chapter": "08",
+    "step": 3,
+    "exerciseId": "08-03-progress-and-capacity"
+  },
+  {
+    "id": "08-ui5/04-more-exercises",
+    "path": "08-ui5/04-more-exercises",
+    "title": "More exercises",
+    "chapter": "08",
+    "step": 4
+  }
+]

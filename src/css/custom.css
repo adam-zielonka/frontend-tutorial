@@ -1,29 +1,249 @@
+/* ==== Palette: one purple, everything else serving it ====
+   The brand purple is the only accent: links, focus, the active tab, the current lesson, Run tests, the drawings'
+   arrows and step numbers, and the logo tile. Surfaces and greys are violet-tinted neutrals (OKLCH hue 294).
+   Amber means "look here" (the focal box in a drawing, a user action such as Retry or a click), and also marks
+   warnings and work in progress (the progress bars in the chapter 5 and 8 drawings).
+   Green and red mean pass/done and fail/error, in the test panel, the drawings, the editor and the copy tick alike;
+   in a diff they mark inserted and deleted lines.
+   Code has three coloured roles (plum = language, teal = names you call or declare, blue = values); members,
+   attributes and punctuation are ink, comments are muted italic. The reading pane and the editor share them.
+   Components use these --ft-* tokens (directly or through Infima below), never raw colours. */
 :root {
-  --ifm-color-primary: #6921ce;
-  --ifm-color-primary-dark: #5f1eb9;
-  --ifm-color-primary-darker: #591caf;
-  --ifm-color-primary-darkest: #4a1790;
-  --ifm-color-primary-light: #742add;
-  --ifm-color-primary-lighter: #7b34df;
-  --ifm-color-primary-lightest: #8f53e3;
+  /* Surfaces, from the page up. */
+  --ft-bg: #ffffff;
+  --ft-canvas: #f7f7fa; /* the illustration pane */
+  --ft-subtle: #f3f2f8; /* code blocks, hints, resize strips, search modal */
+  --ft-raised: #ffffff; /* menus, dialog, search hits */
+  --ft-hover: #edecf5;
+  --ft-raised-hover: #edecf5; /* hover and focus inside a menu */
+  --ft-code-hl: #e8e4f1; /* a highlighted code line, the editor's active line */
+  /* Lines and edges. */
+  --ft-border: #dddbe4; /* structure: header, panes, toolbar, code block */
+  --ft-rule: #cbc9d2; /* popover edge, drawing rules */
+  --ft-control: #acabb3; /* labelled buttons: a quiet edge */
+  --ft-field: #8a8893; /* text fields: a 3:1 edge */
+  --ft-faint: #86858e; /* grips, to-do rings */
+  /* Text. */
+  --ft-muted: #5e5c66;
+  --ft-strong: #3f3d47;
+  --ft-ink: #1e1c24;
+  --ft-paper: #ffffff; /* boxes in a drawing */
+  /* The one accent. */
+  --ft-accent: #6921ce;
+  --ft-accent-hover: #5a1cb3;
+  --ft-accent-solid: #6921ce;
+  --ft-accent-solid-hover: #5a1cb3;
+  --ft-on-solid: #ffffff;
+  --ft-accent-wash: #efeafd; /* pressed toggle, current lesson, hovered strip */
+  --ft-accent-wash-strong: #e5dbfc; /* selected search hit, text selection */
+  --ft-accent-line: #a68ee0;
+  --ft-tint: #f1eff8; /* large brand areas in drawings: kept calm */
+  /* Pass and fail. */
+  --ft-success: #19773b;
+  --ft-success-wash: #e5f4e9;
+  --ft-danger: #be222a;
+  --ft-danger-wash: #fcebec;
+  /* Look here: a stroke tone for lines and outlines, a text tone for words. */
+  --ft-amber: #b06d0c;
+  --ft-amber-text: #9c5906;
+  --ft-highlight: #fdf3c4;
+  --ft-warning-wash: #fdf3c4;
+  /* Code. */
+  --ft-code-bg: var(--ft-subtle);
+  --ft-code-plain: var(--ft-ink);
+  --ft-code-comment: var(--ft-muted);
+  --ft-code-keyword: #912b76;
+  --ft-code-name: #006a6f;
+  --ft-code-value: #175d9b;
+  /* UI5's own blue, only for the UI5 controls drawn in chapter 8. */
+  --ft-ui5-blue: #0064d9;
+  --ft-ui5-on-blue: #ffffff;
+  /* Depth. */
+  --ft-shadow-pop: 0 10px 28px rgb(30 28 36 / .14), 0 2px 6px rgb(30 28 36 / .08);
+  --ft-shadow-draw: rgb(30 28 36 / .06);
+  --ft-backdrop: rgb(24 20 36 / .5);
+}
+html[data-theme='dark'] {
+  --ft-bg: #1a181f;
+  --ft-canvas: #1e1d23;
+  --ft-subtle: #232229;
+  --ft-raised: #2a2831;
+  --ft-hover: #2f2d38;
+  --ft-raised-hover: #38334a;
+  --ft-code-hl: #363240;
+  --ft-border: #3b3842;
+  --ft-rule: #4d4c55;
+  --ft-control: #5b5962;
+  --ft-field: #75737c;
+  --ft-faint: #7a7982;
+  --ft-muted: #aeacb7;
+  --ft-strong: #cfcdd6;
+  --ft-ink: #e8e6ee;
+  --ft-paper: #2a2831;
+  --ft-accent: #d5b1ff;
+  --ft-accent-hover: #e4cdff;
+  --ft-accent-solid: #7b44de;
+  --ft-accent-solid-hover: #6d3bd4; /* darker, so white text gains contrast */
+  --ft-on-solid: #ffffff;
+  --ft-accent-wash: #322843;
+  --ft-accent-wash-strong: #3d2f57;
+  --ft-accent-line: #7f5dc0;
+  --ft-tint: #2f2b38;
+  --ft-success: #71d790;
+  --ft-success-wash: #1f3527;
+  --ft-danger: #fe8a88;
+  --ft-danger-wash: #3b2026;
+  --ft-amber: #f5bc69;
+  --ft-amber-text: #f5bc69;
+  --ft-highlight: #433722;
+  --ft-warning-wash: #382c15;
+  --ft-code-keyword: #eba4d0;
+  --ft-code-name: #78d7d6;
+  --ft-code-value: #8ec3f9;
+  --ft-ui5-blue: #4a9ff5;
+  --ft-ui5-on-blue: #101418;
+  --ft-shadow-pop: 0 12px 32px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .4);
+  --ft-shadow-draw: rgb(0 0 0 / .3);
+  --ft-backdrop: rgb(8 6 14 / .65);
 }
 
-[data-theme='dark'] {
-  --ifm-color-primary: #d5b1ff;
-  --ifm-color-primary-dark: #be86ff;
-  --ifm-color-primary-darker: #b270ff;
-  --ifm-color-primary-darkest: #8f2fff;
-  --ifm-color-primary-light: #ecdcff;
-  --ifm-color-primary-lighter: #f8f2ff;
-  --ifm-color-primary-lightest: #ffffff;
+/* Infima, Docusaurus and the search plugin read the same tokens. The selector matches Infima's own
+   html[data-theme='dark'] block, so this later file wins without !important. One monotonic grey scale in both themes. */
+:root, html[data-theme='dark'] {
+  --ifm-color-primary: var(--ft-accent);
+  --ifm-color-primary-dark: var(--ft-accent-hover);
+  --ifm-color-primary-darker: var(--ft-accent-hover);
+  --ifm-color-primary-darkest: var(--ft-accent-hover);
+  --ifm-color-primary-light: var(--ft-accent-line);
+  --ifm-color-primary-lighter: var(--ft-accent-line);
+  --ifm-color-primary-lightest: var(--ft-accent-wash-strong);
+  --ifm-link-color: var(--ft-accent);
+  --ifm-link-hover-color: var(--ft-accent-hover);
+  --ifm-color-content: var(--ft-ink);
+  --ifm-font-color-base: var(--ft-ink);
+  --ifm-heading-color: var(--ft-ink);
+  --ifm-color-content-secondary: var(--ft-muted);
+  --ifm-background-color: var(--ft-bg);
+  --ifm-background-surface-color: var(--ft-raised);
+  --ifm-color-emphasis-0: var(--ft-bg);
+  --ifm-color-emphasis-100: var(--ft-hover);
+  --ifm-color-emphasis-200: var(--ft-border);
+  --ifm-color-emphasis-300: var(--ft-control);
+  --ifm-color-emphasis-400: var(--ft-faint);
+  --ifm-color-emphasis-500: var(--ft-faint);
+  --ifm-color-emphasis-600: var(--ft-muted);
+  --ifm-color-emphasis-700: var(--ft-muted);
+  --ifm-color-emphasis-800: var(--ft-strong);
+  --ifm-color-emphasis-900: var(--ft-ink);
+  --ifm-color-emphasis-1000: var(--ft-ink);
+  --ifm-color-success: var(--ft-success);
+  --ifm-color-danger: var(--ft-danger);
+  --ifm-color-warning: var(--ft-amber-text);
+  --ifm-color-info: var(--ft-accent);
+  --ifm-code-background: var(--ft-code-bg);
+  --ifm-toc-border-color: var(--ft-border);
+  --ifm-hr-background-color: var(--ft-border);
+  --ifm-table-border-color: var(--ft-border);
+  --ifm-pagination-nav-color-hover: var(--ft-accent);
+  --ifm-navbar-search-input-background-color: var(--ft-subtle);
+  --ifm-navbar-search-input-color: var(--ft-ink);
+  --ifm-navbar-search-input-placeholder-color: var(--ft-muted);
+  --docusaurus-highlighted-code-line-bg: var(--ft-code-hl);
+  /* Docusaurus' own navbar (404, search) looks like the studio header: the page colour over a 1px rule. */
+  --ifm-navbar-background-color: var(--ft-bg);
+  --ifm-navbar-shadow: 0 1px 0 var(--ft-border);
+  --docusaurus-progress-bar-color: var(--ft-accent);
+  /* Search plugin: quiet hit cards on a subtle modal; the selected hit is a strong wash with ink text
+     (the plugin forces the active text colour), marked by the accent stripe in SearchBar. */
+  --search-local-modal-background: var(--ft-subtle);
+  --search-local-modal-shadow: 0 0 0 1px var(--ft-rule), var(--ft-shadow-pop);
+  --search-local-hit-background: var(--ft-raised);
+  --search-local-hit-shadow: 0 0 0 1px var(--ft-border);
+  --search-local-hit-color: var(--ft-ink);
+  --search-local-muted-color: var(--ft-muted);
+  --search-local-hit-active-color: var(--ft-ink);
+  --search-local-highlight-color: var(--ft-accent-wash-strong);
+  --search-local-input-active-border-color: var(--ft-accent);
+}
+html, body {background-color: var(--ft-bg);}
+.markdown ::selection {background: var(--ft-accent-wash-strong);}
+/* Code selection is the solid accent, as in the editor (Playground.module.css): the wash vanishes on a highlighted line. */
+.markdown pre ::selection {background: var(--ft-accent-solid); color: var(--ft-on-solid);}
+.navbar-sidebar__backdrop {background-color: var(--ft-backdrop);}
+/* Matched words: in the search page's results (the navbar dropdown styles its own in SearchBar). */
+mark {background: var(--ft-accent-wash-strong); color: inherit; border-radius: 2px;}
+
+/* The full search page (/search). Its input and results come from the search plugin; its class names are hashed. */
+input[type='search'][name='q'] {border-color: var(--ft-field);}
+input[type='search'][name='q']:focus-visible {outline: 2px solid var(--ft-accent); outline-offset: 2px;}
+input[type='search'][name='q']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  background: var(--ft-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8m0-8l-8 8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8m0-8l-8 8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+/* The element name outweighs the plugin's later rule of the same class weight. */
+article[class*='searchResultItem_'] {border-bottom-color: var(--ft-border);}
+
+/* Introductions and exercises share the same full-viewport course shell. */
+.lesson-root {width: 100%; min-width: 0; flex: 1;}
+.lesson-page {--ifm-font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;}
+.lesson-page .theme-doc-footer, .lesson-page .theme-back-to-top-button {display: none;}
+.lesson-page .markdown a:not(.hash-link) {text-decoration: underline; text-underline-offset: .15em;}
+
+/* One quiet button style for every toggle and tool in the course shell. Its label names it, so the edge stays quiet. */
+.course-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 30px;
+  padding: .2rem .7rem;
+  border: 1px solid var(--ft-control);
+  border-radius: 6px;
+  background: var(--ft-bg);
+  color: var(--ft-ink);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.course-button:hover {background: var(--ft-hover); color: var(--ft-ink); text-decoration: none;}
+.course-button:focus-visible {outline: 2px solid var(--ft-accent); outline-offset: 2px;}
+.course-button[aria-expanded='true'], .course-button[aria-pressed='true'] {border-color: var(--ft-accent); color: var(--ft-accent); background: var(--ft-accent-wash);}
+.pagination-nav__link {border-color: var(--ft-control);}
+.pagination-nav__link:hover {border-color: var(--ft-accent); background: var(--ft-accent-wash);}
+@media (max-width: 999px) {
+  .course-button {min-height: 36px; font-size: .8125rem;}
 }
 
-:root {
-  --docusaurus-highlighted-code-line-bg: rgb(227, 231, 233);
-}
-
-/* If you have a different syntax highlighting theme for dark mode. */
-[data-theme='dark'] {
-  /* Color which works with dark mode syntax highlighting theme */
-  --docusaurus-highlighted-code-line-bg: rgb(71, 74, 92);
-}
+/* ---- Code blocks in the reading pane ----
+   The Prism theme in docusaurus.config.ts only sets the plain colours, so token colours come from the class rules below.
+   Inline code is the same chip everywhere: the reading pane, the tools dialog and the test panel. */
+code:not(pre code) {background: var(--ft-code-bg); border-color: var(--ft-border); color: var(--ft-ink);}
+/* An outer ring: an inset one is painted under the <pre> and showed only beside the title (a 1px seam).
+   Inside a block, Infima's emphasis-300 (title rule, copy-button edge) is the quiet border. */
+div.theme-code-block {box-shadow: 0 0 0 1px var(--ft-border); --ifm-color-emphasis-300: var(--ft-border);}
+/* (The copied tick takes --ft-success in src/theme/Icon/Success.)
+   Roles: language = keywords and HTML tags; names = functions you call or declare and component tags;
+   values = strings, numbers, booleans. Everything else (members, attributes, types, punctuation) is ink.
+   The same roles colour the editor (src/components/LessonExercise/editorThemes.ts). */
+.prism-code .token.plain {color: var(--ft-code-plain);}
+.prism-code .token.comment, .prism-code .token.prolog, .prism-code .token.doctype, .prism-code .token.cdata {color: var(--ft-code-comment); font-style: italic;}
+.prism-code .token:is(.string, .attr-value, .template-string, .template-punctuation, .char, .url, .entity, .number, .boolean, .regex, .symbol) {color: var(--ft-code-value);}
+.prism-code .token:is(.keyword, .atrule, .important, .selector) {color: var(--ft-code-keyword);}
+/* An HTML tag name; the brackets, attributes, values and {expressions} inside a tag token stay in their own roles. */
+.prism-code .token.tag:not(.script, .punctuation, .attr-name, .attr-value, .class-name, .plain-text, .spread) {color: var(--ft-code-keyword);}
+.prism-code .token.function:not(.function-variable, .method, .property-access, .regex) {color: var(--ft-code-name);}
+.prism-code .token.tag.class-name {color: var(--ft-code-name);}
+.prism-code .token.template-string.interpolation:not(.function, .keyword, .string, .number) {color: var(--ft-code-plain);}
+/* The = before an attribute value is punctuation; its quotes stay with the value. */
+.prism-code .token.attr-value.attr-equals {color: var(--ft-code-plain);}
+.prism-code .token.inserted {color: var(--ft-success);}
+.prism-code .token.deleted {color: var(--ft-danger);}

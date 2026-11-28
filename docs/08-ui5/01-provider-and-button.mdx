@@ -1,0 +1,48 @@
+---
+title: "8.1. Swap in a UI5 Button"
+slug: /08-ui5/01-provider-and-button
+sidebar_position: 1
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+The counter already works: a plain `<button>` loads one pallet per click. Let's swap it for the UI5 one.
+
+UI5 components need a `ThemeProvider` above them. In your own app you put it around `<App />` in `main.tsx`, once ([More exercises](./04-more-exercises.mdx) shows how). Here we wrap what `App` returns. Then replace `<button>` with `<Button>`. The props stay the same.
+
+```tsx title="/App.tsx"
+import { useState } from 'react';
+// highlight-start
+import { ThemeProvider } from '@ui5/webcomponents-react/ThemeProvider';
+import { Button } from '@ui5/webcomponents-react/Button';
+// highlight-end
+import './styles.css';
+
+export default function App() {
+  const [loaded, setLoaded] = useState(0);
+
+  return (
+    // highlight-next-line
+    <ThemeProvider>
+      <main>
+        <h1>Shipment loading</h1>
+        <section>
+          <p>{loaded} / 10 pallets loaded</p>
+          // highlight-next-line
+          <Button onClick={() => setLoaded(loaded + 1)}>
+            Load pallet
+          // highlight-next-line
+          </Button>
+        </section>
+      </main>
+    // highlight-next-line
+    </ThemeProvider>
+  );
+}
+```
+
+You can also import everything from `@ui5/webcomponents-react`; one path per component loads less.
+
+<LessonExercise id="08-01-provider-and-button" />
+
+Click it. It looks like SAP now, and it still counts: a UI5 `Button` is just a React component, and `onClick` works the same way.

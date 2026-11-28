@@ -1,0 +1,27 @@
+---
+title: "1.1. Describe a shipment with types"
+slug: /01-tool-set/01-shipment-shape
+sidebar_position: 1
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Three shipments, and nobody can tell which one is urgent. Let's give each one a priority.
+
+In `/shipments.ts`, the `Shipment` interface describes what every record holds. Add the new field in place of the TODO:
+
+```ts title="/shipments.ts"
+priority: 'standard' | 'express';
+```
+
+Give S-101 `priority: 'express'` and the other two `priority: 'standard'`. Then show it in `/App.tsx`, in place of the TODO in the list item:
+
+```tsx title="/App.tsx"
+<span> · {shipment.priority}</span>
+```
+
+One thing to know before you try: like Vite, this preview removes the types without checking them, and the editor here doesn't check them either. VS Code and `pnpm build` do, and you'll see that in [2.1](../02-development-tools/01-run-it-locally.mdx).
+
+<LessonExercise id="01-01-shipment-shape" />
+
+When S-101 shows **express**, misspell it as `'expres'`. The preview shows the typo without complaint.

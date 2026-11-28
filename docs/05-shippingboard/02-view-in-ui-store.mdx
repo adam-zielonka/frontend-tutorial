@@ -1,0 +1,95 @@
+---
+title: "5.2. Store info about view"
+slug: /05-shippingboard/02-view-in-ui-store
+sidebar_position: 2
+course_illustration: "/course/shippingboard/02-view-buttons@2x.png"
+course_illustration_frame: browser
+course_illustration_url: "localhost:5173"
+course_illustration_alt: "The header has new Dashboard and Loadings buttons. Dashboard is active and the page only says Ramps."
+course_illustration_description: "Dashboard is the default view. For now it only says Ramps."
+---
+
+First we need a place for our new view. The store also has to know which view is open, with an action for changing it. Because the view is only relevant on the frontend, there is a store for exactly this purpose: `UI.ts`.
+
+Add a `view` field to the `UI` class, with getters and actions for it. The `View` type is already there:
+
+```ts title="src/store/UI.ts"
+type View = "dashboard" | "loadings"
+
+// ...
+
+export class UI {
+  // highlight-next-line
+  view: View = "dashboard";
+  selectedLoading?: Loading;
+
+  // ...
+
+  closeLoadingDialog = () => {
+    this.selectedLoading = undefined;
+  };
+
+  // highlight-start
+  get isDashboardOpen(): boolean {
+    return this.view === "dashboard";
+  }
+
+  get isLoadingsOpen(): boolean {
+    return this.view === "loadings";
+  }
+
+  openDashboard = () => {
+    this.view = "dashboard";
+  };
+
+  openLoadings = () => {
+    this.view = "loadings";
+  };
+  // highlight-end
+}
+```
+
+The first spell is already in the constructor: `makeAutoObservable` makes `view` observable, the getters computed and the arrow functions actions. Arrow functions also keep `this`, so we can pass them straight to `onClick`.
+
+## Buttons for changing the view
+
+```tsx title="src/components/Header.tsx"
+    <Navbar.Group align={Alignment.LEFT}>
+      <Navbar.Heading>ShippingBoard Lite</Navbar.Heading>
+      // highlight-start
+      <Navbar.Divider />
+      <ButtonGroup>
+        <Button outlined icon="dashboard" text="Dashboard"
+          intent="primary" onClick={ui.openDashboard}
+          active={ui.isDashboardOpen} />
+        <Button outlined icon="th" text="Loadings"
+          intent="primary" onClick={ui.openLoadings}
+          active={ui.isLoadingsOpen} />
+      </ButtonGroup>
+      // highlight-end
+    </Navbar.Group>
+```
+
+The second spell is there too: `Header` is already an `observer`, so the active button follows `ui.view`.
+
+## Switching between views
+
+`Content` still always returns the table. Return it only for Loadings:
+
+```tsx title="src/components/Content.tsx"
+export const Content = observer(() => {
+  const { ui } = store;
+
+  // highlight-start
+  if (ui.isLoadingsOpen) {
+    return <LoadingsTable/>;
+  }
+
+  return <div className="Content">
+    Ramps
+  </div>;
+  // highlight-end
+});
+```
+
+Click both buttons: Loadings shows the table, and Dashboard shows "Ramps" for now.
