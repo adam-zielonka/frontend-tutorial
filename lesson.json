@@ -1,6 +1,6 @@
 {
   "id": "04-06-delete",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add removeCounter to Store.",

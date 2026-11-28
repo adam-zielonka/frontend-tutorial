@@ -1,4 +1,4 @@
-# Action for deleting — start
+# Action for deleting — solution
 
 Remove a counter with a store action.
 

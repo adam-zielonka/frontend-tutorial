@@ -34,6 +34,10 @@ export class Store {
     if (!this.canAddMoreCounters) return;
     this.counters.push(new CounterStore());
   };
+
+  removeCounter = (counter: CounterStore) => {
+    this.counters = this.counters.filter(c => c !== counter);
+  };
 }
 
 export const store = new Store();

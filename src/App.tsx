@@ -9,6 +9,8 @@ const Counter = observer(({ counter }: Props) => {
 
   return <div className="counter">
     <output>{value}</output>
+    <button className="remove" aria-label="Remove"
+      onClick={() => store.removeCounter(counter)}>X</button>
     <button onClick={() => add(-100)}>-100</button>
     <button onClick={() => add(-1)}>-1</button>
     <button onClick={() => reset()}>0</button>
