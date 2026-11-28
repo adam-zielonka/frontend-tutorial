@@ -1,6 +1,6 @@
-# Add an icon and a design — solution
+# Progress and capacity — start
 
-Give Load pallet an icon and the Emphasized design, and add a Reset button.
+Show how full the shipment is and stop loading at ten pallets.
 
 ## Run
 
@@ -15,15 +15,15 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Import the add and refresh icons from @ui5/webcomponents-icons/dist.
-- Add icon="add" and design="Emphasized" to Load pallet.
-- Add a Reset button with icon="refresh" that sets loaded back to 0.
+- Import ProgressIndicator and add a capacity constant of 10.
+- Render ProgressIndicator with value={(loaded / capacity) * 100}.
+- Disable Load pallet when loaded reaches capacity.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/08-ui5/02-icon-and-design) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-02-icon-and-design-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-02-icon-and-design-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/08-ui5/03-progress-and-capacity) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-03-progress-and-capacity-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-08-03-progress-and-capacity-solution-v6)
 
 ## All checkpoints
 
