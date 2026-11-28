@@ -1,9 +1,9 @@
 {
-  "id": "04-01-counter-state",
-  "variant": "solution",
+  "id": "04-02-first-spell",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Keep the value in Counter with useState.",
-    "Change it from each of the five buttons."
+    "Write CounterStore with makeAutoObservable, add (with a console.log of the value) and reset, and export store.",
+    "Use store in Counter instead of useState."
   ]
 }

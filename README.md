@@ -1,6 +1,6 @@
-# Counter with useState — solution
+# Create store + first spell — start
 
-Keep the counter value in React state and wire the five buttons.
+Move the value into a MobX store outside React and use it in Counter.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Keep the value in Counter with useState.
-- Change it from each of the five buttons.
+- Write CounterStore with makeAutoObservable, add (with a console.log of the value) and reset, and export store.
+- Use store in Counter instead of useState.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/01-counter-state) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-01-counter-state-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-01-counter-state-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/02-first-spell) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-02-first-spell-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-02-first-spell-solution-v6)
 
 ## All checkpoints
 
