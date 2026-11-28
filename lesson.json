@@ -1,9 +1,9 @@
 {
-  "id": "04-06-delete",
-  "variant": "solution",
+  "id": "04-07-sum",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Add removeCounter to Store.",
-    "Add an X button to Counter that calls it."
+    "Add the sum getter to Store.",
+    "Show the sum above the counters."
   ]
 }

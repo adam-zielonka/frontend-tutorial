@@ -1,6 +1,6 @@
-# Action for deleting — solution
+# Sum of all counters — start
 
-Remove a counter with a store action.
+Show the sum of all counters with a computed getter.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Add removeCounter to Store.
-- Add an X button to Counter that calls it.
+- Add the sum getter to Store.
+- Show the sum above the counters.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/06-delete) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-06-delete-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-06-delete-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/07-sum) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-07-sum-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-07-sum-solution-v6)
 
 ## All checkpoints
 
