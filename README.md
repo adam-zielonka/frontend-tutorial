@@ -1,4 +1,4 @@
-# Fetch using then — start
+# Fetch using then — solution
 
 Write the same request as a chain of then calls.
 

@@ -1,6 +1,6 @@
 {
   "id": "07-02-then",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Return the fetch(...) chain from getRamps instead of using async and await.",

@@ -8,16 +8,16 @@ type RampResponse = {
 };
 
 export class API {
-  async getRamps(): Promise<Ramp[]> {
-    const response = await fetch(BASE_URL + 'RAMPS.json');
+  getRamps(): Promise<Ramp[]> {
+    return fetch(BASE_URL + 'RAMPS.json')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const json = await response.json() as RampResponse[];
-
-    return json.map(r => new Ramp(r.ramp_id, r.description));
+        return response.json() as Promise<RampResponse[]>;
+      })
+      .then(json => json.map(r => new Ramp(r.ramp_id, r.description)));
   }
 }
 
