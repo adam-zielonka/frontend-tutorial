@@ -1,10 +1,9 @@
 {
-  "id": "03-01-follow-the-page",
-  "variant": "solution",
+  "id": "04-01-counter-state",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "Click Count is 0 a few times.",
-    "Delete the logo, the paragraph and the Documentation section, and the import nobody uses anymore.",
-    "Change the heading to Counter."
+    "Keep the value in Counter with useState.",
+    "Change it from each of the five buttons."
   ]
 }

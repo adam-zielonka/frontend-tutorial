@@ -1,22 +1,18 @@
-import { useState } from 'react'
-import './App.css'
+import './styles.css';
 
-function App() {
-  // Hook for keeping the state of the app
-  const [count, setCount] = useState(0)
-
-  return (
-    <section id="center">
-      <h1>Counter</h1>
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setCount((count) => count + 1)}
-      >
-        Count is {count}
-      </button>
-    </section>
-  )
+function Counter() {
+  return <div className="counter">
+    <output>0</output>
+    <button>-100</button>
+    <button>-1</button>
+    <button>0</button>
+    <button>+1</button>
+    <button>+100</button>
+  </div>;
 }
 
-export default App
+export default function App() {
+  return <main className="app">
+    <Counter />
+  </main>;
+}

@@ -1,5 +1,5 @@
 {
-  "name": "frontend-03-01-follow-the-page",
+  "name": "frontend-04-01-counter-state",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,9 @@
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "mobx": "7.1.7",
+    "mobx-react-lite": "5.1.4"
   },
   "devDependencies": {
     "vite": "8.3.8",

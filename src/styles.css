@@ -1,0 +1,126 @@
+/* The look of the mobx-example demo (src/index.css, MIT). */
+body {
+  margin: 0;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.app {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 10px 0;
+}
+
+.counter, .total {
+  box-sizing: border-box;
+  background-color: rgb(252, 252, 140);
+  border: 4px solid rgb(255, 165, 0);
+  padding: 15px;
+  border-radius: 15px;
+  box-shadow: 5px 5px 5px 5px rgba(241, 122, 43, .2),
+    inset 0 0 7px 6px rgba(255, 165, 0, .7);
+}
+
+.counter {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(384px, calc(100% - 32px));
+  margin: 15px 0;
+}
+
+.counter > output, .counter > input, .total > output {
+  grid-column: 1 / -1;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 40px;
+  font: inherit;
+  font-size: 30px;
+  text-align: center;
+  color: green;
+  background-color: lightgreen;
+  border: 2px solid green;
+  border-radius: 15px;
+  box-shadow: inset -2px -2px 7px 3px rgba(47, 121, 53, .3);
+}
+
+.counter > input:focus-visible {
+  outline: 3px solid rgb(42, 42, 156);
+}
+
+button {
+  font-family: inherit;
+  font-size: 20px;
+  color: black;
+  border-radius: 100px;
+  border: 2px solid rgb(42, 42, 156);
+  background-color: rgb(175, 219, 247);
+  cursor: pointer;
+  box-shadow: 2px 2px 2px 2px rgba(42, 42, 156, .2);
+}
+
+button:hover {
+  background-color: white;
+}
+
+button:active {
+  background-color: red;
+  border-color: red;
+  color: white;
+  box-shadow: none;
+}
+
+.counter > button {
+  padding-inline: 0;
+}
+
+.app > button {
+  min-width: 44px;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.counter > .remove {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: green;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.counter > .remove:hover {
+  color: black;
+  border-color: rgb(42, 42, 156);
+  background-color: rgb(175, 219, 247);
+}
+
+.total {
+  justify-self: end;
+  margin: 0 16px;
+  padding: 10px;
+}
+
+.total > output {
+  padding: 5px 20px;
+}
+
+@media (max-width: 420px) {
+  .counter > button {
+    font-size: 16px;
+  }
+}

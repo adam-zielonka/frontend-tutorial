@@ -1,6 +1,6 @@
-# Follow the page into App — solution
+# Counter with useState — start
 
-Follow a Vite page from index.html to App, then clean the template App down to a heading and the counter button.
+Keep the counter value in React state and wire the five buttons.
 
 ## Run
 
@@ -15,15 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- Click Count is 0 a few times.
-- Delete the logo, the paragraph and the Documentation section, and the import nobody uses anymore.
-- Change the heading to Counter.
+- Keep the value in Counter with useState.
+- Change it from each of the five buttons.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/03-react-basics/01-follow-the-page) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-03-01-follow-the-page-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-03-01-follow-the-page-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/04-mobx/01-counter-state) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-01-counter-state-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-04-01-counter-state-solution-v6)
 
 ## All checkpoints
 
