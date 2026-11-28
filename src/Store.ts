@@ -1,4 +1,4 @@
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, reaction } from 'mobx';
 
 let nextId = 1;
 
@@ -6,7 +6,8 @@ export class CounterStore {
   id = nextId++;
   value = 0;
 
-  constructor() {
+  constructor(value = 0) {
+    this.value = value;
     makeAutoObservable(this);
   }
 
@@ -38,6 +39,15 @@ export class Store {
     return this.counters.reduce((sum, c) => sum + c.value, 0);
   }
 
+  get asString(): string {
+    return this.counters.map(c => c.value).join(';');
+  }
+
+  fromString = (value: string) => {
+    this.counters = value.split(';').map(v =>
+      isNaN(+v) ? new CounterStore() : new CounterStore(+v));
+  };
+
   addCounter = () => {
     if (!this.canAddMoreCounters) return;
     this.counters.push(new CounterStore());
@@ -49,6 +59,15 @@ export class Store {
 }
 
 export const store = new Store();
+
+const urlParams = new URLSearchParams(window.location.search);
+store.fromString(urlParams.get('value') || '');
+
+reaction(() => store.asString, value => {
+  const urlParams = new URLSearchParams(window.location.search);
+  urlParams.set('value', value);
+  window.history.replaceState({}, '', `?${urlParams}`);
+});
 
 declare global {
   interface Window { store: Store }

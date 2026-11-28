@@ -1,4 +1,4 @@
-# Reaction (Bonus) — start
+# Reaction (Bonus) — solution
 
 Keep the counters in the URL with a reaction.
 

@@ -1,6 +1,6 @@
 {
   "id": "04-09-reaction",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Let CounterStore start with a value; add asString and fromString to Store.",
