@@ -1,9 +1,9 @@
 {
-  "id": "06-01-first-test",
-  "variant": "solution",
+  "id": "06-02-your-turn",
+  "variant": "start",
   "release": "v6",
   "tasks": [
-    "new counter: expect 1, read the failure, then fix it to 0.",
-    "add to a typed value: setValue('42'), add(1), expect 43."
+    "CounterStore: ignore invalid input, reset.",
+    "Store: new store, add and remove counters with the limit of four."
   ]
 }

@@ -1,6 +1,6 @@
-# Write the first test — solution
+# Your turn — start
 
-Watch a test fail, fix it, then test typing 42 and adding 1.
+Test invalid input, reset, a new Store, and adding and removing counters with the limit.
 
 ## Run
 
@@ -15,14 +15,14 @@ Or use the pinned pnpm version and lockfile: `pnpm install --frozen-lockfile`, t
 
 ## Tasks
 
-- new counter: expect 1, read the failure, then fix it to 0.
-- add to a typed value: setValue('42'), add(1), expect 43.
+- CounterStore: ignore invalid input, reset.
+- Store: new store, add and remove counters with the limit of four.
 
 ## Continue your work
 
 A tag checkout is detached: run `git switch -c my-work` before making your own commits. To import a JSON download from the lesson editor, copy it here and run `npm run import-draft -- ./download.json` (this replaces your exercise files).
 
-[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/06-tests/01-first-test) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-01-first-test-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-01-first-test-solution-v6)
+[Read the lesson](https://adam-zielonka.github.io/frontend-tutorial/06-tests/02-your-turn) · [Starter](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-02-your-turn-start-v6) · [Solution](https://github.com/adam-zielonka/frontend-tutorial/tree/lesson-06-02-your-turn-solution-v6)
 
 ## All checkpoints
 
