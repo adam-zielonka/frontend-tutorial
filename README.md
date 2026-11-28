@@ -1,4 +1,4 @@
-# Autorun (Bonus) — start
+# Autorun (Bonus) — solution
 
 Keep the counters in localStorage with autorun.
 
