@@ -43,7 +43,7 @@ function emitAssets(compilation, RawSource) {
     for (const variant of ['start', 'solution']) {
       const files = projectFiles(lesson, variant);
       files['pnpm-lock.yaml'] = readFileSync(lock, 'utf8');
-      files['README.md'] = `# ${lesson.title}\n\n${lesson.objective}\n\nRun pnpm install --frozen-lockfile, then pnpm test:run. Use pnpm dev to open the counter app. To import your browser edits, run node import-draft.mjs ./your-download.json first.\n`;
+      files['README.md'] = `# ${lesson.title}\n\n${lesson.objective}\n\nRun pnpm install --frozen-lockfile, then pnpm test (it runs the tests again on every save) or pnpm test:run (once). Use pnpm dev to open the counter app. To import your browser edits, run node import-draft.mjs ./your-download.json first.\n`;
       const output = `course/tests/${lesson.id}-${variant}`;
       compilation.emitAsset(`${output}.html`, new RawSource(onlineEditorPage(lesson, variant, files)));
       const entries = Object.entries(files).map(([name, code]) => [name, strToU8(code)]);

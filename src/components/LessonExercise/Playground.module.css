@@ -9,88 +9,33 @@
   min-height: 0;
   overflow: hidden;
   color: var(--ifm-font-color-base);
-  background: var(--ifm-background-surface-color);
+  background: var(--studio-surface, var(--ifm-background-surface-color));
   font-family: var(--ifm-font-family-base);
   font-size: .8125rem;
   line-height: 1.4;
   isolation: isolate;
 }
 
-.tools {
-  flex: 0 0 auto;
-  min-width: 0;
-  padding: .375rem .625rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-300);
-}
-
-.toolRow, .actions, .drawerHeading {
-  display: flex;
-  align-items: center;
-  gap: .375rem;
-}
-
-.toolRow {
-  flex-wrap: wrap;
-}
-
-.actions {
-  margin-left: auto;
-}
-
-.toolButton {
-  flex: 0 0 auto;
-  padding: .3rem .5rem;
-  border: 1px solid var(--ifm-color-emphasis-400);
-  border-radius: 4px;
-  background: var(--ifm-background-surface-color);
-  color: var(--ifm-font-color-base);
-  font: inherit;
-  font-size: .75rem;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.toolButton:hover {
-  background: var(--ifm-color-emphasis-200);
-}
-
-.toolButton:focus-visible, .projectToggle input:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
-  outline-offset: 2px;
-}
-
-.projectToggle {
-  display: flex;
-  align-items: center;
-  gap: .375rem;
-  margin: 0;
-  font-size: .75rem;
-  cursor: pointer;
-}
-
-.projectToggle input {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-  accent-color: var(--ifm-color-primary);
-}
-
+/* Portaled into the toolbar row: quiet "Saved", or a full-width line when storage fails. */
 .saveStatus {
-  display: block;
-  margin-top: .25rem;
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   color: var(--ifm-color-emphasis-700);
   font-size: .75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.saveStatus:empty {display: none;}
 .saveStatus[data-save-error='true'] {
-  white-space: normal;
-  overflow: visible;
-  color: var(--ifm-font-color-base);
+  order: 10;
+  flex-basis: 100%;
+  margin: 0 0 .4rem .5rem;
+  padding: .35rem .5rem;
   border-left: 3px solid var(--ifm-color-danger);
   background: var(--ifm-color-emphasis-100);
-  padding: .35rem .5rem;
+  color: var(--ifm-font-color-base);
+  white-space: normal;
 }
 
 .surface, .panes, .pane {
@@ -113,25 +58,6 @@
   isolation: isolate;
 }
 
-.paneHeading, .drawerHeading {
-  flex: 0 0 auto;
-  padding: .3rem .625rem;
-  background: var(--ifm-color-emphasis-100);
-  font-size: .75rem;
-  font-weight: 600;
-}
-
-.paneHeading {
-  display: flex;
-  justify-content: space-between;
-  gap: .5rem;
-}
-
-.paneHeading span {
-  font-weight: 400;
-  color: var(--ifm-color-emphasis-700);
-}
-
 /* Own the flex chain instead of SandpackLayout's fixed heights and mobile
    flex-basis overrides. A definite, shrinking height is needed at every level. */
 .pane > :global(.sp-stack) {
@@ -149,11 +75,6 @@
   min-height: 0;
 }
 
-.pane :global(.sp-tabs) {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
 .pane :global(.sp-cm), .pane :global(.cm-editor) {
   height: 100%;
   min-height: 0;
@@ -163,6 +84,11 @@
   overflow: auto;
 }
 .pane :global(.cm-gutters .cm-gutter.cm-lineNumbers) {font-size: .85em;}
+/* Read-only files render as static code without CodeMirror or line numbers. Keep
+   the text where the editor puts it (two-digit gutter), so switching does not shift it. */
+.pane :global(pre.sp-cm) {margin: 0; padding: 0 0 0 6px; overflow: auto; border-radius: 0; background: transparent;}
+/* The editor wraps long lines (wrapContent); wrap the read-only text the same way. */
+.pane :global(pre.sp-cm > code) {white-space: pre-wrap; overflow-wrap: break-word;}
 
 .pane :global(.sp-preview-iframe) {
   flex: 1 1 0%;
@@ -172,14 +98,21 @@
   max-height: none;
 }
 
+/* Same quiet button as the toolbar; it sits beside Sandpack's refresh button. */
+.consoleToggle {
+  min-height: 28px;
+  font-size: .75rem;
+}
+
 .separator {
   display: grid;
   place-items: center;
   position: relative;
   z-index: 4;
-  flex: 0 0 12px;
+  flex: 0 0 9px;
   width: 100%;
-  background: var(--ifm-color-emphasis-200);
+  background: var(--ifm-color-emphasis-100);
+  border-block: 1px solid var(--ifm-color-emphasis-200);
   cursor: row-resize;
   touch-action: none;
   user-select: none;
@@ -190,7 +123,7 @@
   width: 2rem;
   height: 3px;
   border-radius: 2px;
-  background: var(--ifm-color-emphasis-600);
+  background: var(--ifm-color-emphasis-400);
 }
 
 .separator:hover::after, .separator:focus-visible::after {
@@ -213,20 +146,23 @@
 .consoleDrawer {
   display: flex;
   flex-direction: column;
-  position: absolute;
-  inset: auto 0 0;
-  /* Cover the editor/preview separator and its resize interaction layer. */
-  z-index: 5;
-  height: min(65%, 22rem);
-  min-height: 0;
+  flex: 0 0 45%;
+  min-height: 8rem;
   overflow: hidden;
-  border-top: 1px solid var(--ifm-color-emphasis-400);
-  background: var(--ifm-background-surface-color);
-  box-shadow: 0 -4px 12px rgb(0 0 0 / 12%);
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--studio-surface, var(--ifm-background-surface-color));
 }
 
 .drawerHeading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
   justify-content: space-between;
+  gap: .375rem;
+  padding: .3rem .5rem .3rem .75rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  font-size: .75rem;
+  font-weight: 600;
 }
 
 .consoleDrawer .consoleOutput {
@@ -246,15 +182,7 @@
 }
 
 @media (max-width: 999px) {
-  /* The persistent mobile tab already names the visible pane. */
-  .paneHeading {display: none;}
-  .toolButton, .projectToggle {min-height: 36px; font-size: .8125rem;}
-  .projectToggle {padding-block: .25rem;}
-}
-
-@media (max-width: 999px) and (max-height: 520px) {
-  .saveStatus:not([data-save-error='true']) {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);}
-  .tools {padding-block: .2rem;}
+  .consoleToggle {min-height: 32px;}
 }
 
 .srOnly {

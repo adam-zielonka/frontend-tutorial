@@ -1,73 +1,86 @@
 import React, {useEffect, useId, useRef, useState, type ReactNode} from 'react';
-import styles from './styles.module.css';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import {useHistory} from '@docusaurus/router';
+import BrowserWindow from '../BrowserWindow';
+import {courseChapters} from '../../lib/course';
+import styles from './styles.module.css';
 
 export type CourseIllustrationTopic = 'intro' | '01' | '02' | '03' | '04' | '05' | '06' | '07' | '08';
 
-type Props = {topic: CourseIllustrationTopic; illustration: undefined | {src: string; title: string; alt: string; description: string}};
+export type Illustration = {
+  src: string; title: string; alt: string; description: string;
+  /** `browser` shows a screenshot inside a browser-window frame; `url` fills its address bar. */
+  frame?: 'browser' | undefined; url?: string | undefined;
+};
+type Props = {topic: CourseIllustrationTopic; illustration: undefined | Illustration; pageTitle?: string | undefined};
 type DrawingProps = {id: string};
 
+// Chapter names always come from course/chapters.json; these are the drawings' own words.
 const chapters: Record<CourseIllustrationTopic, {
-  label: string;
   title: string;
   description: string;
   caption: string;
 }> = {
   intro: {
-    label: 'Your learning route',
     title: 'The eight chapters of the course',
-    description: 'Eight connected stops: tools, development workflow, React, MobX, ShippingBoard, tests, Fetch and UI5. The course uses related teaching projects, including pallet counters and a shipping interface.',
-    caption: 'Follow the ideas across several teaching projects. Embedded exercises have prepared checkpoints. The later ShippingBoard lessons share a checkout.',
+    description: `Eight connected stops: ${courseChapters.map((chapter, index) => `${index + 1}. ${chapter.title}`).join(', ')}.`,
+    caption: 'From the tools on your computer to the way we use React with MobX at work.',
   },
   '01': {
-    label: '01 / Understand the tool set',
-    title: 'From shipment records to a pallet total',
-    description: 'TypeScript describes a shipment with a pallet count and priority. React renders a shipment summary. Node.js runs pnpm and Vite; Vite transforms and serves browser assets. MobX manages application state.',
-    caption: 'Node runs the tools. TypeScript checks the code. React renders the UI. MobX manages state.',
+    title: 'Who does what in the tool set',
+    description: 'Node.js runs the tools. pnpm installs the packages. Vite serves the app to the browser and strips the TypeScript types without checking them. VS Code and tsc, which pnpm build runs, check the types and catch a typo like expres before it reaches the browser, where React renders the UI.',
+    caption: 'Node runs the tools and pnpm installs them. Vite serves the app and strips the types; VS Code and tsc check them.',
   },
   '02': {
-    label: '02 / Your development workflow',
-    title: 'From an editor change to a Git commit',
-    description: 'An editor shows a typed pallet value. A terminal runs pnpm build and git diff. Browser developer tools inspect the interface. A Git timeline records a local checkpoint, with a separate branch for an experiment.',
-    caption: 'Use editor feedback, run project scripts, inspect the browser, then record a local Git commit.',
+    title: 'The same environment on every computer',
+    description: 'Windows with WSL, macOS and Linux all lead to the same environment: a terminal that runs pnpm and Git, Git that remembers every commit, and VS Code. Linux is the target, because CI and servers run it.',
+    caption: 'Windows with WSL, macOS or Linux: the same terminal, Git and VS Code everywhere.',
   },
   '03': {
-    label: '03 / React basics',
-    title: 'How one click updates the pallet count',
-    description: 'A plus-one click calls an event handler, which updates remembered state from four to five. React renders a pallet counter displaying five. The next click repeats the loop, and subtraction is bounded at zero.',
-    caption: 'The handler updates state; React renders the next count. Keep every subtraction at or above zero.',
+    title: 'Read the app from the outside in',
+    description: 'Three files in order. index.html holds the root div and loads main.tsx. main.tsx creates the React root and renders App. App.tsx is the first component: a button that says Count is 0. vite.config.ts tells Vite how to serve it all.',
+    caption: 'Vite serves index.html, index.html loads main.tsx, and main.tsx renders App.',
   },
   '04': {
-    label: '04 / MobX in React',
-    title: 'How counter values become a total',
-    description: 'An add action changes one counter. After the change the collection holds counters with values two, three and five. A computed getter derives the total of ten. A React observer reads the values during render and subscribes to their changes.',
-    caption: 'makeAutoObservable prepares the model. observer subscribes the React component that reads it.',
+    title: 'Two spells connect a store to React',
+    description: 'The first spell, makeAutoObservable, turns a plain Store class into observable state with actions and a computed sum. The second spell, observer, lets a React component re-render when the values it reads change. A click calls a counter’s add action, the store changes, and the component shows the new total of ten.',
+    caption: 'First spell: makeAutoObservable. Second spell: observer.',
   },
   '05': {
-    label: '05 / ShippingBoard Lite',
-    title: 'Three ramps on the loading dashboard',
-    description: 'A ShippingBoard-inspired dashboard has a striped available ramp A, a green completed ramp B with Militech loading 0007701 at two of two pallets, and an amber ramp C with loadings at one of one and eleven of twenty-two. Dashboard and loading-table views share the same records.',
-    caption: 'Derive visible loadings and ramp groups from the records. An empty ramp and an empty filter tell different stories.',
+    title: 'A dashboard of loading ramps',
+    description: 'ShippingBoard Lite gets a dashboard view next to the loadings table. The UI store remembers which view is open. Each ramp is a RampBox: A is empty, B is loaded with Militech loading 0007701 at two of two pallets, and C is in progress with two LoadingBox cards. The ramp status colours each box.',
+    caption: 'What the business needs: an overview of what is on each loading ramp.',
   },
   '06': {
-    label: '06 / Test the behavior',
     title: 'From a button click to an assertion',
     description: 'Set a counter to 42, add one, and assert that its new value is 43.',
-    caption: 'Edit a test, run it in the lesson, and compare the actual result with your expectation.',
+    caption: 'Write the test, watch it fail, then make it pass.',
   },
   '07': {
-    label: '07 / Load data with Fetch',
-    title: 'From a ramps request to the ready view',
-    description: 'A request for ramps.json passes through response.ok and runtime data-shape checks before reaching the ready interface. Errors can be retried. An obsolete effect request is aborted; only the current request is allowed to commit its result.',
-    caption: 'Check HTTP status and data shape. Cancel obsolete work, guard stale results, and retry deliberately.',
+    title: 'From RAMPS.json to the board',
+    description: 'A request for RAMPS.json, written with await or then, checks response.ok and maps the response to ramps A, B and more on the board. The store keeps a status: loading, then done or error. An error shows a Retry button that loads again.',
+    caption: 'The store loads the data. React only shows what the store has.',
   },
   '08': {
-    label: '08 / UI5 components',
     title: 'How the pallet count drives UI5 controls',
-    description: 'A UI5 Button, a registered add icon and a ProgressIndicator are assembled into a pallet-loading interface inside one ThemeProvider. Six of ten pallets gives sixty percent progress, and state remains bounded between zero and ten.',
-    caption: 'Wrap the app once, register the icons, connect events, and derive progress from the pallet count.',
+    description: 'A UI5 Button, a registered add icon and a ProgressIndicator make a pallet-loading screen inside one ThemeProvider. Six of ten pallets gives 60% progress, and the count stays between zero and ten.',
+    caption: 'Wrap the app once, register the icons, and derive progress from the pallet count.',
   },
 };
+
+const chapterLabel = (topic: CourseIllustrationTopic) => topic === 'intro' ? 'Your learning route'
+  : `${topic} / ${courseChapters[Number(topic) - 1]?.title ?? ''}`;
+
+/** Break a chapter name into short lines for an SVG label. */
+function wrapWords(text: string, width: number) {
+  const lines: string[] = [];
+  for (const word of text.split(' ')) {
+    const last = lines[lines.length - 1];
+    if (last && `${last} ${word}`.length <= width) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
 
 function Arrow({id, d, secondary = false, dashed = false}: DrawingProps & {
   d: string;
@@ -137,21 +150,22 @@ function RouteIcon({index}: {index: number}) {
 }
 
 function Intro() {
-  const stops = [
-    {x: 65, y: 100, label: 'Tools'}, {x: 222, y: 100, label: 'Workflow'},
-    {x: 378, y: 100, label: 'React'}, {x: 535, y: 100, label: 'MobX'},
-    {x: 535, y: 310, label: 'ShippingBoard'}, {x: 378, y: 310, label: 'Tests'},
-    {x: 222, y: 310, label: 'Fetch'}, {x: 65, y: 310, label: 'UI5'},
-  ];
+  const history = useHistory();
+  const base = useBaseUrl('/');
+  const stops = [{x: 65, y: 92}, {x: 222, y: 92}, {x: 378, y: 92}, {x: 535, y: 92},
+    {x: 535, y: 292}, {x: 378, y: 292}, {x: 222, y: 292}, {x: 65, y: 292}];
   return <>
-    <path className={styles.routeHalo} d="M65 100H535Q585 100 585 160V230Q585 310 535 310H65" />
-    <path className={styles.route} d="M65 100H535Q585 100 585 160V230Q585 310 535 310H65" />
-    {stops.map((stop, index) => <g key={stop.label} transform={`translate(${stop.x} ${stop.y})`}>
+    <path className={styles.routeHalo} d="M65 92H535Q585 92 585 152V232Q585 292 535 292H65" />
+    <path className={styles.route} d="M65 92H535Q585 92 585 152V232Q585 292 535 292H65" />
+    {courseChapters.map((chapter, index) => <g key={chapter.id} transform={`translate(${stops[index].x} ${stops[index].y})`}
+      className={styles.stop} onClick={() => history.push(`${base}${chapter.id}`)}>
+      {/* The reading pane lists the same chapters as links; the drawing is a pointer shortcut. */}
       <circle className={index === 4 || index === 7 ? styles.goldDisc : styles.disc} r="43" />
       <RouteIcon index={index} />
       <text className={styles.stepNumber} textAnchor="middle" y="-63">0{index + 1}</text>
-      <text className={styles.nodeLabel} textAnchor="middle" y="74">
-        {stop.label === 'ShippingBoard' ? <><tspan>Shipping</tspan><tspan x="0" dy="24">Board</tspan></> : stop.label}
+      <text className={styles.routeLabel} textAnchor="middle" y="70">
+        {/* Stop 4 sits beside the route's turn; a narrower label keeps clear of it. */}
+        {wrapWords(chapter.title, index === 3 ? 8 : 13).map((line, row) => <tspan key={line} x="0" dy={row ? 22 : 0}>{line}</tspan>)}
       </text>
     </g>)}
   </>;
@@ -159,127 +173,122 @@ function Intro() {
 
 function ToolSet({id}: DrawingProps) {
   return <>
-    <Window x={22} y={34} width={260} height={186} label="TypeScript / model">
-      <text className={styles.code} x="20" y="66">type Shipment = {'{'}</text>
-      <text className={styles.code} x="36" y="94">pallets: number;</text>
-      <text className={styles.code} x="36" y="122">priority:</text>
-      <text className={styles.code} x="36" y="150">'standard' | 'express';</text>
-      <text className={styles.code} x="20" y="178">{'}'}</text>
+    <Window x={22} y={24} width={318} height={166} label="VS Code and tsc">
+      <text className={styles.code} x="20" y="76">priority: 'expres'</text>
+      <path className={styles.squiggle} d="M131 86q4-5 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0" />
+      <path className={styles.cross} d="m24 108 13 13m0-13-13 13" />
+      <text className={styles.smallLabel} x="48" y="121">typo found before it runs</text>
+      <text className={styles.nodeLabel} x="20" y="156">check the types</text>
     </Window>
-    <Arrow id={id} d="M294 125H329" />
-    <Window x={342} y={34} width={236} height={186} label="React / browser">
-      <Pallet x={25} y={65} scale={.85} />
-      <text className={styles.metric} x="92" y="112">16</text>
-      <text className={styles.smallLabel} x="92" y="139">pallets</text>
-      <path className={styles.rule} d="M18 159H218" />
-      <text className={styles.smallLabel} x="22" y="180">3 shipments · 2 ready</text>
+    <Window x={362} y={24} width={216} height={166} label="Browser">
+      <Pallet x={22} y={58} scale={.8} />
+      <text className={styles.metric} x="88" y="104">16</text>
+      <text className={styles.smallLabel} x="89" y="129">pallets</text>
+      <text className={styles.smallLabel} x="14" y="156">React renders the UI</text>
     </Window>
-    <rect className={styles.wash} x="24" y="285" width="376" height="123" rx="24" />
-    <text className={styles.nodeLabel} x="46" y="315">Node.js runs the tools</text>
-    <rect className={styles.paper} x="46" y="333" width="118" height="50" rx="10" />
-    <text className={styles.code} x="105" y="365" textAnchor="middle">pnpm</text>
-    <Arrow id={id} d="M178 358H221" />
-    <rect className={styles.goldPaper} x="237" y="333" width="135" height="50" rx="10" />
-    <text className={styles.code} x="304" y="365" textAnchor="middle">Vite</text>
-    <Arrow id={id} d="M376 350H468Q490 350 490 326V236" secondary />
-    <text className={styles.smallLabel} x="512" y="285" textAnchor="middle">serve</text>
-    <text className={styles.smallLabel} x="512" y="310" textAnchor="middle">&amp; build</text>
-    <path className={styles.dashedLine} d="M62 237V260H344" />
-    <text className={styles.smallLabel} x="80" y="254">checked before runtime</text>
-    <text className={styles.handNote} x="448" y="411">MobX → state</text>
+    <rect className={styles.wash} x="22" y="236" width="556" height="176" rx="24" />
+    <rect className={styles.paper} x="46" y="258" width="150" height="88" rx="12" />
+    <text className={styles.code} x="121" y="294" textAnchor="middle">pnpm</text>
+    <text className={styles.smallLabel} x="121" y="322" textAnchor="middle">installs</text>
+    <Arrow id={id} d="M204 302H232" />
+    <rect className={styles.goldPaper} x="240" y="258" width="182" height="88" rx="12" />
+    <text className={styles.code} x="331" y="290" textAnchor="middle">Vite</text>
+    <text className={styles.smallLabel} x="331" y="314" textAnchor="middle">serves the app,</text>
+    <text className={styles.smallLabel} x="331" y="336" textAnchor="middle">strips the types</text>
+    <Arrow id={id} d="M430 302H462Q475 302 475 288V202" secondary />
+    <text className={styles.smallLabel} x="488" y="262">JavaScript</text>
+    <text className={styles.nodeLabel} x="46" y="392">Node.js runs the tools</text>
+    <path className={styles.dashedLine} d="M121 250V202" />
+    <text className={styles.smallLabel} x="134" y="226">pnpm build runs tsc</text>
   </>;
 }
 
 function Workflow({id}: DrawingProps) {
+  const systems = [
+    {x: 20, name: 'Windows', note: 'with WSL'},
+    {x: 215, name: 'macOS', note: 'UNIX-like'},
+    {x: 410, name: 'Linux', note: 'CI and servers'},
+  ];
   return <>
-    <Window x={26} y={24} width={360} height={242} label="Editor / src/App.tsx">
-      <text className={styles.lineNumber} x="16" y="82">1</text>
-      <text className={styles.code} x="43" y="82">const pallets: number = 4;</text>
-      <text className={styles.lineNumber} x="16" y="118">2</text>
-      <text className={styles.code} x="43" y="118">return &lt;output&gt;</text>
-      <text className={styles.codeAccent} x="66" y="154">{'{pallets}'} pallets</text>
-      <text className={styles.code} x="43" y="190">&lt;/output&gt;;</text>
+    {systems.map(system => <g key={system.name}>
+      <rect className={system.name === 'Linux' ? styles.goldPaper : styles.paper} x={system.x} y="22" width="170" height="86" rx="16" />
+      <text className={styles.nodeLabel} x={system.x + 85} y="58" textAnchor="middle">{system.name}</text>
+      <text className={styles.smallLabel} x={system.x + 85} y="86" textAnchor="middle">{system.note}</text>
+      <Arrow id={id} d={`M${system.x + 85} 114V146`} secondary={system.name === 'Linux'} />
+    </g>)}
+    <rect className={styles.wash} x="16" y="154" width="568" height="226" rx="24" />
+    <text className={styles.nodeLabel} x="300" y="190" textAnchor="middle">the same environment everywhere</text>
+    <Window x={34} y={210} width={172} height={146} label="Terminal">
+      <text className={styles.smallLabel} x="16" y="72">runs pnpm</text>
+      <text className={styles.smallLabel} x="16" y="100">runs Git</text>
+      <text className={styles.smallLabel} x="16" y="128">same on every OS</text>
     </Window>
-    <Window x={416} y={67} width={160} height={183} label="DevTools">
-      <text className={styles.metric} x="26" y="101">4</text>
-      <text className={styles.smallLabel} x="73" y="100">pallets</text>
-      <path className={styles.rule} d="M15 119H145" />
-      <text className={styles.code} x="17" y="151">&lt;output&gt;</text>
-      <path className={styles.amberLine} d="M17 160H122" />
+    <Window x={222} y={210} width={156} height={146} label="Git">
+      <path className={styles.inkLine} d="M22 96H134M70 96Q90 96 100 72H130" />
+      {[22, 70, 134].map(x => <circle key={x} className={styles.disc} cx={x} cy="96" r="8" />)}
+      <circle className={styles.goldDisc} cx="130" cy="72" r="8" />
+      <text className={styles.smallLabel} x="78" y="130" textAnchor="middle">time travel</text>
     </Window>
-    <Window x={78} y={221} width={440} height={128} label="Terminal / project folder">
-      <text className={styles.code} x="22" y="70">$ pnpm build</text>
-      <Check x={242} y={65} /><text className={styles.smallLabel} x="261" y="71">type check + build</text>
-      <text className={styles.code} x="22" y="106">$ git diff</text>
-      <text className={styles.smallLabel} x="232" y="106">review your changes</text>
+    <Window x={394} y={210} width={172} height={146} label="VS Code">
+      <text className={styles.codeSmall} x="16" y="72">App.tsx</text>
+      <path className={styles.rule} d="M16 84H156M16 104H120M16 124H140" />
+      <Check x={146} y={66} />
     </Window>
-    <path className={styles.inkLine} d="M60 402H540M251 402Q282 402 304 377H407" />
-    {[85, 251, 486].map(x => <circle key={x} className={styles.disc} cx={x} cy="402" r="9" />)}
-    <circle className={styles.goldDisc} cx="407" cy="377" r="9" />
-    <text className={styles.smallLabel} x="60" y="434">start</text>
-    <text className={styles.smallLabel} x="204" y="434">local commit</text>
-    <text className={styles.smallLabel} x="417" y="368">experiment</text>
-    <Arrow id={id} d="M390 131H408" dashed />
+    <text className={styles.handNote} x="300" y="428" textAnchor="middle">Linux is the target</text>
   </>;
 }
 
-function ReactLoop({id}: DrawingProps) {
+function EntryFiles({id}: DrawingProps) {
+  const files = [
+    {y: 16, name: 'index.html', lines: ['<div id="root"></div>', '<script src="main.tsx">'], step: 'Vite serves it'},
+    {y: 164, name: 'main.tsx', lines: ['createRoot(root)', '  .render(<App />)'], step: 'starts React'},
+    {y: 312, name: 'App.tsx', lines: [], step: 'the first component'},
+  ];
   return <>
-    <Arrow id={id} d="M196 109H397" />
-    <Arrow id={id} d="M497 176C497 254 452 301 409 311" />
-    <Arrow id={id} d="M191 317C105 307 99 231 99 176" secondary />
-    <text className={styles.smallLabel} x="300" y="93" textAnchor="middle">current + 1</text>
-    <text className={styles.smallLabel} x="507" y="240">render</text>
-    <text className={styles.smallLabel} x="25" y="263">next click</text>
-    <rect className={styles.paper} x="20" y="45" width="172" height="121" rx="22" />
-    <text className={styles.nodeLabel} x="106" y="81" textAnchor="middle">01 / Event</text>
-    <rect className={styles.goldPaper} x="54" y="100" width="104" height="45" rx="11" />
-    <text className={styles.buttonText} x="106" y="130" textAnchor="middle">+ 1</text>
-    <rect className={styles.paper} x="408" y="45" width="172" height="121" rx="22" />
-    <text className={styles.nodeLabel} x="494" y="81" textAnchor="middle">02 / State</text>
-    <text className={styles.oldValue} x="438" y="137">4</text>
-    <text className={styles.nodeLabel} x="475" y="131">→</text>
-    <text className={styles.metric} x="516" y="140">5</text>
-    <g transform="translate(300 204)" className={styles.reactMark}>
-      {[0, 60, 120].map(rotation => <ellipse key={rotation} rx="39" ry="14" transform={`rotate(${rotation})`} />)}
-      <circle r="5" />
-    </g>
-    <Window x={203} y={276} width={194} height={137} label="03 / Component">
-      <Pallet x={23} y={58} scale={.8} />
-      <text className={styles.metric} x="93" y="93">5</text>
-      <text className={styles.smallLabel} x="94" y="116">pallets</text>
-    </Window>
-    <text className={styles.handNote} x="480" y="399" textAnchor="middle">count ≥ 0</text>
+    {files.map((file, index) => <g key={file.name}>
+      <Window x={20} y={file.y} width={330} height={104} label={file.name}>
+        {file.lines.map((line, row) => <text key={line} className={styles.codeSmall} x="18" y={70 + row * 24}>{line}</text>)}
+        {!file.lines.length && <>
+          <rect className={styles.goldPaper} x="18" y="50" width="150" height="40" rx="10" />
+          <text className={styles.codeSmall} x="93" y="76" textAnchor="middle">Count is 0</text>
+        </>}
+      </Window>
+      <text className={styles.stepNumber} x="384" y={file.y + 44}>0{index + 1}</text>
+      <text className={styles.smallLabel} x="384" y={file.y + 72}>{file.step}</text>
+      {index < 2 && <Arrow id={id} d={`M185 ${file.y + 112}V${file.y + 140}`} />}
+    </g>)}
   </>;
 }
 
 function Mobx({id}: DrawingProps) {
   return <>
-    <path className={styles.dashedLine} d="M513 133V42H302V58" />
-    <text className={styles.smallLabel} x="417" y="28" textAnchor="middle">reads during render</text>
-    <Arrow id={id} d="M165 196H203" secondary />
-    <Arrow id={id} d="M301 266V300" />
-    <Arrow id={id} d="M403 351H476Q513 351 513 307V281" />
-    <rect className={styles.goldPaper} x="18" y="141" width="147" height="111" rx="20" />
-    <text className={styles.nodeLabel} x="92" y="176" textAnchor="middle">Action</text>
-    <text className={styles.code} x="92" y="217" textAnchor="middle">add(1)</text>
-    <rect className={styles.wash} x="216" y="68" width="174" height="195" rx="23" />
-    <text className={styles.nodeLabel} x="303" y="105" textAnchor="middle">Observable</text>
-    <text className={styles.smallLabel} x="303" y="133" textAnchor="middle">counter models</text>
+    <rect className={styles.paper} x="18" y="34" width="178" height="150" rx="18" />
+    <text className={styles.nodeLabel} x="38" y="70">class Store</text>
+    <text className={styles.codeSmall} x="38" y="108">counters = [...]</text>
+    <text className={styles.codeSmall} x="38" y="136">addCounter()</text>
+    <text className={styles.codeSmall} x="38" y="164">get sum()</text>
+    <Arrow id={id} d="M204 109H384" />
+    <text className={styles.smallLabel} x="294" y="90" textAnchor="middle">first spell</text>
+    <text className={styles.codeSmall} x="294" y="138" textAnchor="middle">makeAutoObservable</text>
+    <rect className={styles.wash} x="392" y="34" width="190" height="150" rx="22" />
+    <text className={styles.nodeLabel} x="487" y="70" textAnchor="middle">observable</text>
     {[2, 3, 5].map((value, index) => <g key={value}>
-      <rect className={styles.paper} x={232 + index * 47} y="159" width="41" height="53" rx="9" />
-      <text className={styles.counterValue} x={252 + index * 47} y="195" textAnchor="middle">{value}</text>
+      <rect className={styles.paper} x={412 + index * 52} y="88" width="44" height="50" rx="9" />
+      <text className={styles.counterValue} x={434 + index * 52} y="123" textAnchor="middle">{value}</text>
     </g>)}
-    <text className={styles.smallLabel} x="303" y="243" textAnchor="middle">stable model IDs</text>
-    <rect className={styles.paper} x="213" y="312" width="183" height="92" rx="18" />
-    <text className={styles.nodeLabel} x="304" y="344" textAnchor="middle">Computed</text>
-    <text className={styles.code} x="304" y="380" textAnchor="middle">sum = 10</text>
-    <Window x={440} y={144} width={142} height={132} label="observer">
-      <text className={styles.metric} x="71" y="94" textAnchor="middle">10</text>
-      <text className={styles.smallLabel} x="71" y="119" textAnchor="middle">React total</text>
+    <text className={styles.codeSmall} x="487" y="166" textAnchor="middle">sum = 10</text>
+    <Arrow id={id} d="M487 192V272" />
+    <text className={styles.smallLabel} x="472" y="226" textAnchor="end">second spell</text>
+    <text className={styles.codeSmall} x="472" y="252" textAnchor="end">observer</text>
+    <Window x={392} y={282} width={190} height={130} label="observer(App)">
+      <text className={styles.metric} x="95" y="92" textAnchor="middle">10</text>
+      <text className={styles.smallLabel} x="95" y="116" textAnchor="middle">new sum</text>
     </Window>
-    <text className={styles.handNote} x="99" y="334" textAnchor="middle">derive it,</text>
-    <text className={styles.handNote} x="99" y="362" textAnchor="middle">don't duplicate it</text>
+    <rect className={styles.goldPaper} x="18" y="292" width="178" height="96" rx="18" />
+    <text className={styles.nodeLabel} x="107" y="328" textAnchor="middle">click +1</text>
+    <text className={styles.codeSmall} x="107" y="364" textAnchor="middle">counter.add(1)</text>
+    <Arrow id={id} d="M204 330C280 330 300 160 384 160" secondary />
+    <text className={styles.handNote} x="18" y="434">derive it, don't duplicate it</text>
   </>;
 }
 
@@ -326,14 +335,18 @@ function ShippingBoard({id}: DrawingProps) {
         </>}
       </g>)}
     </Window>
-    <path className={styles.inkLine} d="M46 388V399H553V388" />
-    <text className={styles.handNote} x="300" y="431" textAnchor="middle">One set of loadings · two views</text>
+    {/* What the chapter adds, under the parts it names. */}
+    <path className={styles.dashedLine} d="M113 354V386M244 300V386M487 354V386" />
+    <text className={styles.smallLabel} x="113" y="408" textAnchor="middle">RampBox</text>
+    <text className={styles.smallLabel} x="244" y="408" textAnchor="middle">LoadingBox</text>
+    <text className={styles.smallLabel} x="487" y="408" textAnchor="middle">ramp status</text>
+    <text className={styles.handNote} x="300" y="440" textAnchor="middle">the UI store remembers the view</text>
   </>;
 }
 
 function Tests({id}: DrawingProps) {
   const phases = [
-    {x: 18, name: 'Arrange', value: 'setValue(42)', number: '01'},
+    {x: 18, name: 'Arrange', value: "setValue('42')", number: '01'},
     {x: 220, name: 'Act', value: 'add(1)', number: '02'},
     {x: 422, name: 'Assert', value: 'toBe(43)', number: '03'},
   ];
@@ -357,36 +370,41 @@ function Tests({id}: DrawingProps) {
 
 function Fetch({id}: DrawingProps) {
   return <>
-    <Arrow id={id} d="M185 122H218" />
-    <Arrow id={id} d="M376 122H410" />
-    <Window x={17} y={39} width={167} height={154} label="Request">
-      <text className={styles.code} x="17" y="79">ramps.json</text>
-      <circle className={styles.loadingRing} cx="36" cy="114" r="13" />
-      <text className={styles.smallLabel} x="60" y="120">loading</text>
+    <Window x={16} y={30} width={172} height={156} label="Request">
+      <text className={styles.code} x="16" y="76">RAMPS.json</text>
+      <text className={styles.smallLabel} x="16" y="106">await or then</text>
+      <circle className={styles.loadingRing} cx="30" cy="132" r="11" />
+      <text className={styles.smallLabel} x="50" y="138">waiting</text>
     </Window>
-    <path className={styles.goldPaper} d="M300 39 377 121 300 203 223 121Z" />
-    <text className={styles.nodeLabel} x="300" y="97" textAnchor="middle">Validate</text>
-    <text className={styles.codeSmall} x="300" y="129" textAnchor="middle">response.ok</text>
-    <text className={styles.codeSmall} x="300" y="155" textAnchor="middle">data shape</text>
-    <Window x={422} y={39} width={160} height={154} label="Ready state">
-      <text className={styles.smallLabel} x="18" y="79">Ramp A</text><Check x={126} y={73} />
-      <path className={styles.rule} d="M18 92H141" />
-      <text className={styles.smallLabel} x="18" y="122">Ramp B</text><Check x={126} y={116} />
+    <Arrow id={id} d="M194 108H214" />
+    <path className={styles.goldPaper} d="M300 30 380 108 300 186 220 108Z" />
+    <text className={styles.codeSmall} x="300" y="114" textAnchor="middle">response.ok</text>
+    <Arrow id={id} d="M386 108H412" />
+    <Window x={420} y={30} width={164} height={156} label="Board">
+      <text className={styles.smallLabel} x="18" y="72">Ramp A</text><Check x={132} y={66} />
+      <path className={styles.rule} d="M18 86H146" />
+      <text className={styles.smallLabel} x="18" y="114">Ramp B</text><Check x={132} y={108} />
+      <path className={styles.rule} d="M18 128H146" />
+      <text className={styles.smallLabel} x="18" y="152">…</text>
     </Window>
-    <Arrow id={id} d="M300 208V227" secondary />
-    <rect className={styles.paper} x="237" y="237" width="126" height="40" rx="20" />
-    <text className={styles.smallLabel} x="300" y="264" textAnchor="middle">error</text>
-    <Arrow id={id} d="M227 257H101V208" dashed secondary />
-    <text className={styles.smallLabel} x="160" y="244" textAnchor="middle">retry</text>
-    <text className={styles.codeSmall} x="21" y="331">effect 1</text>
-    <path className={styles.dashedLine} d="M132 325H353" />
-    <path className={styles.cross} d="m350 314 21 21m0-21-21 21" />
-    <text className={styles.smallLabel} x="389" y="331">obsolete · abort</text>
-    <text className={styles.codeSmall} x="21" y="395">effect 2</text>
-    <Arrow id={id} d="M132 389H352" />
-    <Check x={369} y={388} size={20} />
-    <text className={styles.smallLabel} x="389" y="395">current · commit</text>
-    <path className={styles.rule} d="M19 298H580" />
+    <Arrow id={id} d="M300 192V226" secondary />
+    <text className={styles.smallLabel} x="314" y="216">not ok: throw</text>
+    <rect className={styles.wash} x="16" y="236" width="568" height="190" rx="24" />
+    <text className={styles.code} x="38" y="270">store.status</text>
+    <rect className={styles.paper} x="36" y="306" width="132" height="44" rx="22" />
+    <text className={styles.smallLabel} x="102" y="334" textAnchor="middle">loading</text>
+    <Arrow id={id} d="M174 320Q208 294 242 294" />
+    <Arrow id={id} d="M174 338Q208 372 242 372" secondary />
+    <rect className={styles.paper} x="250" y="272" width="124" height="44" rx="22" />
+    <text className={styles.smallLabel} x="300" y="300" textAnchor="middle">done</text>
+    <Check x={350} y={293} />
+    <text className={styles.smallLabel} x="388" y="300">ramps on the board</text>
+    <rect className={styles.paper} x="250" y="350" width="124" height="44" rx="22" />
+    <text className={styles.smallLabel} x="312" y="378" textAnchor="middle">error</text>
+    <Arrow id={id} d="M380 372H412" secondary />
+    <rect className={styles.goldPaper} x="420" y="350" width="118" height="44" rx="10" />
+    <text className={styles.nodeLabel} x="479" y="380" textAnchor="middle">Retry</text>
+    <Arrow id={id} d="M479 400V414H102V358" dashed secondary />
   </>;
 }
 
@@ -421,22 +439,25 @@ function Ui5({id}: DrawingProps) {
       <text className={styles.smallLabel} x="93" y="113">pallets loaded</text>
       <rect className={styles.solidAccent} x="23" y="140" width="245" height="43" rx="9" />
       <path className={styles.onAccentLine} d="M44 153V171M35 162H53" />
-      <text className={styles.onAccentText} x="72" y="169">Load a pallet</text>
+      <text className={styles.onAccentText} x="72" y="169">Load pallet</text>
       <rect className={styles.track} x="23" y="204" width="245" height="17" rx="8" />
       <rect className={styles.progressFill} x="23" y="204" width="147" height="17" rx="8" />
-      <text className={styles.smallLabel} x="268" y="243" textAnchor="end">60% of capacity</text>
+      <text className={styles.smallLabel} x="268" y="243" textAnchor="end">60%</text>
     </Window>
     <text className={styles.handNote} x="397" y="403" textAnchor="middle">0 ≤ pallets ≤ 10</text>
   </>;
 }
 
 const drawings: Record<CourseIllustrationTopic, React.ComponentType<DrawingProps>> = {
-  intro: Intro, '01': ToolSet, '02': Workflow, '03': ReactLoop, '04': Mobx,
+  intro: Intro, '01': ToolSet, '02': Workflow, '03': EntryFiles, '04': Mobx,
   '05': ShippingBoard, '06': Tests, '07': Fetch, '08': Ui5,
 };
 
+// "4.2. Create store" and "Create store" name the same page.
+const plainTitle = (title = '') => title.replace(/^\d+(\.\d+)*\.\s*/, '').trim();
+
 /** A chapter's visual companion; the outer region scrolls inside a flex pane. */
-export default function CourseIllustration({topic, illustration}: Props) {
+export default function CourseIllustration({topic, illustration, pageTitle}: Props) {
   const [enlarged, setEnlarged] = useState(false);
   const pane = useRef<HTMLElement>(null);
   const id = `course-illustration-${useId().replace(/:/g, '')}`;
@@ -455,40 +476,50 @@ export default function CourseIllustration({topic, illustration}: Props) {
   }, []);
 
   const heading = illustration?.title ?? chapter.title;
+  // The reading pane already shows the lesson title; do not repeat it here.
+  const showHeading = plainTitle(heading) !== plainTitle(pageTitle);
+  const showEyebrow = topic !== 'intro' || !illustration;
+  const kind = illustration?.frame === 'browser' ? 'screenshot' : 'diagram';
+  const caption = illustration ? illustration.description : chapter.caption;
+  const image = illustration && <img className={styles.drawing} src={illustrationUrl} alt={illustration.alt} />;
   return <section ref={pane} className={styles.illustration} data-course-illustration={topic}
     aria-label={`${heading} illustration`} tabIndex={0}>
     <figure className={styles.sheet}>
-      <header className={styles.heading}>
-        {(topic !== 'intro' || !illustration) && <p className={styles.eyebrow}>{chapter.label}</p>}
-        <h2>{heading}</h2>
-      </header>
+      {(showEyebrow || showHeading) && <header className={styles.heading}>
+        {showEyebrow && <p className={styles.eyebrow}>{chapterLabel(topic)}</p>}
+        {showHeading && <h2>{heading}</h2>}
+      </header>}
       <div className={styles.diagramTools}>
-        <button type="button" aria-pressed={enlarged} aria-controls={`${id}-drawing`}
-          onClick={() => setEnlarged(value => !value)}>{enlarged ? 'Fit diagram' : 'Enlarge diagram'}</button>
-        {enlarged && <span>Scroll the diagram to see every detail.</span>}
+        <button type="button" className="course-button" aria-pressed={enlarged} aria-controls={`${id}-drawing`}
+          onClick={() => setEnlarged(value => !value)}>{enlarged ? `Fit ${kind}` : `Enlarge ${kind}`}</button>
+        {enlarged && <span>Scroll the {kind} to see every detail.</span>}
       </div>
       <div id={`${id}-drawing`} className={`${styles.stage} ${enlarged ? styles.enlarged : ''}`}
         tabIndex={enlarged ? 0 : undefined} role={enlarged ? 'region' : undefined}
-        aria-label={enlarged ? 'Enlarged diagram; scroll to explore' : undefined}>
-        {illustration ? <img className={styles.drawing} src={illustrationUrl} alt={illustration.alt} /> : <svg className={styles.drawing} viewBox="0 0 600 450" role="img"
-          aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} focusable="false">
-          <title id={`${id}-title`}>{chapter.title}</title>
-          <desc id={`${id}-description`}>{chapter.description}</desc>
-          <defs>
-            <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path className={styles.arrowHead} d="m1 1 7 4-7 4" />
-            </marker>
-            <marker id={`${id}-amber`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path className={styles.amberHead} d="m1 1 7 4-7 4" />
-            </marker>
-          </defs>
-          <Drawing id={id} />
-        </svg>}
+        aria-label={enlarged ? `Enlarged ${kind}; scroll to explore` : undefined}>
+        {illustration ? illustration.frame === 'browser'
+          // A real screenshot of the app, in the original tutorial's browser frame.
+          ? <BrowserWindow className={styles.frame} url={illustration.url ?? 'localhost:5173'}>{image}</BrowserWindow>
+          : image
+          : <svg className={styles.drawing} viewBox="0 0 600 450" role="img"
+            aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} focusable="false">
+            <title id={`${id}-title`}>{chapter.title}</title>
+            <desc id={`${id}-description`}>{chapter.description}</desc>
+            <defs>
+              <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path className={styles.arrowHead} d="m1 1 7 4-7 4" />
+              </marker>
+              <marker id={`${id}-amber`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path className={styles.amberHead} d="m1 1 7 4-7 4" />
+              </marker>
+            </defs>
+            <Drawing id={id} />
+          </svg>}
       </div>
-      <figcaption className={styles.caption}>
+      {caption && <figcaption className={styles.caption}>
         <span className={styles.captionLine} aria-hidden="true" />
-        <p>{illustration?.description ?? chapter.caption}</p>
-      </figcaption>
+        <p>{caption}</p>
+      </figcaption>}
     </figure>
   </section>;
 }

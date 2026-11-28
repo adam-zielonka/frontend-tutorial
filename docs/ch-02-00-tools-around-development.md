@@ -4,31 +4,42 @@ sidebar_position: 20
 
 # 2. Tools around development
 
-Suppose you give a field the wrong type, then save the file. Can your editor point out the mistake? Could you get back to the last working version? In this chapter you’ll use TypeScript to spot mistakes, project scripts to run checks, and Git to save your work.
+There are differences between operating systems, but my approach is to make my development environment the same on all of them. Linux is the target.
 
-The browser exercise gives you a practice checklist. Changing a value there updates what you see in the preview. Each lesson also shows where the corresponding setting or command belongs on your own computer.
+## Windows
+
+Linux and macOS are UNIX-like systems, so what we want on Windows is a UNIX-like space. For years there were many attempts at this (like [Cygwin](https://www.cygwin.com/)), and finally Microsoft made its own: [WSL](https://learn.microsoft.com/en-us/windows/wsl/install). It gives you a Linux space where tools made for UNIX-like systems just work. Keep the project, Node and the terminal together inside it. Microsoft also made [Windows Terminal](https://github.com/microsoft/terminal), which comes with Windows 11.
+
+If you stay on plain Windows, turn on *Settings → Privacy & security → For developers → Developer Mode*. pnpm works best with symlinks, and a normal terminal can't create them without it.
+
+## macOS
+
+macOS is UNIX-like, so there's only one small problem to solve. Rename `name.tsx` to `Name.tsx` and Git ignores the change. Your code works on your Mac and crashes on CI, which runs on Linux. Tell Git that case matters:
+
+```shell
+git config core.ignorecase false
+```
+
+For a rename like that, I let Git do it in two steps: `git mv name.tsx tmp.tsx`, then `git mv tmp.tsx Name.tsx`.
+
+The terminal app I use is [iTerm2](https://iterm2.com/). The built-in Terminal had problems rendering [Nerd Fonts](https://www.nerdfonts.com/), and that's why I switched.
+
+## Linux
+
+This is our target, the system we want our environment to be similar to. Nowadays I don't use a desktop Linux distribution, but Linux is everywhere: WSL, CI, VPS. So I know a lot about it, just not about its GUI.
+
+## Terminal
+
+It's up to you; there are lots of tools here. Mine is [zsh](https://www.zsh.org/) with [oh-my-zsh](https://ohmyz.sh/), the [Starship](https://starship.rs/) prompt and, of course, a Nerd Font. That's all. When I have a project open in VS Code, I mostly use its built-in terminal.
+
+## [Git](https://git-scm.com/): version control
+
+If you don't know this kind of tool, it's time to catch up. You want to take snapshots of your work, time travel to older versions of your project and back it up to a server. That's what Git is for. Start with [What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F)
+
+## [VS Code](https://code.visualstudio.com/): code editor
+
+It just works, and you can customize and extend it with lots of extensions. It's very popular, so most problems you'll meet are already solved on [Stack Overflow](https://stackoverflow.com/questions/tagged/visual-studio-code).
 
 ## Lessons
 
-1. [Configure editor and type checks](./02-development-tools/01-editor-and-types.mdx) — Distinguish a typed practice model from real editor and compiler settings.
-2. [Use scripts and a Git checkpoint](./02-development-tools/02-scripts-and-git.mdx) — Finish the script model, then practice a real local tool workflow.
-
-For drafts and local setup, see [course help](./course-help.mdx).
-
-## Official references
-
-[Git documentation](https://git-scm.com/doc), [VS Code setup](https://code.visualstudio.com/docs/setup/setup-overview), [TypeScript configuration](https://www.typescriptlang.org/tsconfig/), [Chrome DevTools](https://developer.chrome.com/docs/devtools/overview).
-
-## A comfortable local environment
-
-Open the project folder in VS Code. In the file explorer, find `src/App.tsx`. Now open the integrated terminal. Its *working directory* is the folder where your commands run. Run `node --version` and `git --version` there to check that both tools are available. Use Node 24 and the same package manager throughout an exported project. Browser developer tools let you inspect the page while it runs.
-
-Choose the notes for your operating system:
-
-- **Windows.** You can use a native terminal or run Linux through [WSL](https://learn.microsoft.com/en-us/windows/wsl/install). If you choose WSL, keep the project files, Node and the terminal together inside WSL. Windows Terminal can open either kind of shell. In a native Windows project, Developer Mode can help when a tool needs permission to create symbolic links.
-- **macOS.** On a case-insensitive filesystem, Git can miss a rename such as `card.tsx` to `Card.tsx`. Use `git mv` to give the file a temporary name and then its final name. Check `git status` before building on Linux, where the case matters.
-- **Linux.** You can use the same environment for local development that many projects use on their servers and for automated checks.
-
-VS Code extensions can add formatting or language support for your files. You can also personalise the terminal with a shell such as zsh, a prompt such as Starship, or a compatible Nerd Font.
-
-Git keeps local snapshots of tracked files. `git status` shows changes, `git diff` shows edits to tracked files, and a commit records the staged snapshot. A remote can back up or share commits, but a local commit alone does not upload them. The second lesson walks through a checkpoint; the [Git book](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F) explains the model in more detail.
+1. [Run it on your computer](./02-development-tools/01-run-it-locally.mdx): take the shipment list from 1.1 to your computer, let TypeScript catch a typo and make your first commit.

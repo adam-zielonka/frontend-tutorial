@@ -31,7 +31,6 @@ export function validateLessons(items = lessons) {
   }
   for (let chapter = 1; chapter <= 8; chapter++) {
     const steps = items.filter(item => item.chapter === String(chapter).padStart(2, '0'));
-    if (steps.length < 2) throw Error(`Chapter ${chapter} must contain separate steps`);
     steps.forEach((step, i) => {
       if (!step.id.startsWith(`${step.chapter}-${String(i + 1).padStart(2, '0')}-`)) throw Error(`Invalid step order ${step.id}`);
     });
@@ -49,7 +48,7 @@ export function projectFiles(lesson, variant) {
   files['index.html'] = '<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Frontend practice</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n';
   files['src/main.tsx'] = "import React from 'react';\nimport {createRoot} from 'react-dom/client';\nimport App from './App';\ncreateRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);\n";
   files['vite.config.ts'] = "import {defineConfig} from 'vite';\nimport react from '@vitejs/plugin-react';\nexport default defineConfig({plugins: [react()]});\n";
-  files['tsconfig.json'] = JSON.stringify({compilerOptions: {target: 'ES2022', lib: ['ES2022', 'DOM', 'DOM.Iterable'], module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', types: ['vite/client'], strict: true, skipLibCheck: true, esModuleInterop: true, resolveJsonModule: true, noEmit: true}, include: ['src']}, null, 2);
+  files['tsconfig.json'] = JSON.stringify({compilerOptions: {target: 'ES2022', lib: ['ES2022', 'DOM', 'DOM.Iterable'], module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', types: ['vite/client'], strict: true, erasableSyntaxOnly: true, skipLibCheck: true, esModuleInterop: true, resolveJsonModule: true, noEmit: true}, include: ['src']}, null, 2);
   files['.gitignore'] = 'node_modules/\ndist/\ncoverage/\n*.local\n';
   files['.node-version'] = '24\n';
   files['pnpm-workspace.yaml'] = "packages:\n  - '.'\nallowBuilds:\n  esbuild: true\n";

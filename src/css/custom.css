@@ -48,3 +48,29 @@
 /* Search hints and inline links must remain legible in both themes. */
 .navbar__search kbd {color: var(--search-local-muted-color);}
 .lesson-page .markdown a:not(.hash-link) {text-decoration: underline; text-underline-offset: .15em;}
+
+/* One quiet button style for every toggle and tool in the course shell. */
+.course-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 30px;
+  padding: .2rem .7rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: var(--studio-surface, var(--ifm-background-surface-color));
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.course-button:hover {background: var(--ifm-color-emphasis-100); color: var(--ifm-font-color-base); text-decoration: none;}
+.course-button:focus-visible {outline: 2px solid var(--ifm-color-primary); outline-offset: 2px;}
+.course-button[aria-expanded='true'], .course-button[aria-pressed='true'] {border-color: var(--ifm-color-primary); color: var(--ifm-color-primary);}
+@media (max-width: 999px) {
+  .course-button {min-height: 36px; font-size: .8125rem;}
+}

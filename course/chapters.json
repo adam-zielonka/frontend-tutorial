@@ -1,0 +1,10 @@
+[
+  {"id": "ch-01-00-explain-the-tool-set", "title": "Explain the tool set"},
+  {"id": "ch-02-00-tools-around-development", "title": "Tools around development"},
+  {"id": "ch-03-00-create-base-for-your-app", "title": "Create base for your app"},
+  {"id": "ch-04-00-mobx-and-react", "title": "MobX in React"},
+  {"id": "ch-05-00-shippingboard-lite", "title": "ShippingBoard Lite"},
+  {"id": "ch-06-00-tests", "title": "Tests"},
+  {"id": "ch-07-00-fetch", "title": "Fetch"},
+  {"id": "ch-08-00-ui5-web-components", "title": "UI5 Web Components for React"}
+]

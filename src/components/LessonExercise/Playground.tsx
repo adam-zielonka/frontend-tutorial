@@ -1,31 +1,43 @@
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {SandpackProvider, SandpackCodeEditor, SandpackPreview, SandpackConsole, useSandpack} from '@codesandbox/sandpack-react';
+import {createPortal} from 'react-dom';
+import {SandpackProvider, SandpackCodeEditor, SandpackPreview, SandpackConsole, FileTabs, useSandpack} from '@codesandbox/sandpack-react';
 import {useColorMode} from '@docusaurus/theme-common';
 import type {Lesson} from '../../lib/course';
 import project from '../../../course/project-dependencies.json' with {type: 'json'};
 import {readDraft, writeDraft, previousDraft} from './drafts';
 import {editorDark, editorLight} from './editorThemes';
 import styles from './Playground.module.css';
+import menuStyles from './styles.module.css';
 import {useLessonStudio} from '../LessonStudio/context';
 import {snippetSelection} from '../../lib/lessonCode';
 import TestPanel from './TestPanel';
+import type {ToolbarSlots} from './index';
 
 type PlaygroundView = 'split' | 'code' | 'preview';
-type ConsoleControls = {consoleOpen: boolean; consoleId: string; closeConsole: () => void};
 const MIN_SPLIT = 25;
 const MAX_SPLIT = 75;
 const clampSplit = (value: number) => Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, value));
 
 type DraftMemory = {keepDraft: (files: Record<string, string>) => void; resetSaveFailed: boolean; saved: () => void};
-function DraftTools({lesson, solution, reset, keepDraft, resetSaveFailed, saved}: {lesson: Lesson; solution: boolean; reset: () => void} & DraftMemory) {
+type Notice = {text: string; error?: boolean} | null;
+
+/** Saves drafts and fills the toolbar's save note and the editor items of the tools menu. */
+function DraftTools({lesson, solution, reset, keepDraft, resetSaveFailed, saved, slots}: {
+  lesson: Lesson; solution: boolean; reset: () => void; slots: ToolbarSlots;
+} & DraftMemory) {
   const {sandpack} = useSandpack();
-  const [status, setStatus] = useState(solution ? 'Read-only solution.' : resetSaveFailed
-    ? 'Reset in this tab. Browser storage is unavailable; download your files before leaving.' : 'Edits save in this browser.');
-  const [saveFailed, setSaveFailed] = useState(!solution && resetSaveFailed);
+  // Saving is quiet: a brief "Saved", or a lasting message when storage fails.
+  const [notice, setNotice] = useState<Notice>(() => !solution && resetSaveFailed
+    ? {text: 'Reset in this tab only. Browser storage is unavailable, so download your files before you leave.', error: true} : null);
   const [oldDraft] = useState(() => {
     try {return previousDraft(window.localStorage, lesson);} catch {return null;}
   });
   const first = useRef(true);
+  useEffect(() => {
+    if (!notice || notice.error) return;
+    const timer = window.setTimeout(() => setNotice(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   useEffect(() => {
     if (solution) return;
     keepDraft(Object.fromEntries(Object.keys(lesson.files).map(path => [path, sandpack.files[path].code])));
@@ -35,8 +47,8 @@ function DraftTools({lesson, solution, reset, keepDraft, resetSaveFailed, saved}
       let persisted = false;
       try {persisted = writeDraft(window.localStorage, lesson, files);} catch { /* Storage access can be blocked. */ }
       if (persisted) saved();
-      setSaveFailed(!persisted);
-      setStatus(persisted ? 'Saved in this browser.' : 'Browser storage unavailable. Download your files to keep your work.');
+      setNotice(persisted ? {text: 'Saved'}
+        : {text: 'Browser storage is unavailable. Download your files to keep your work.', error: true});
     }, 700);
     return () => window.clearTimeout(timer);
   }, [sandpack.files, lesson, solution, keepDraft, saved]);
@@ -53,66 +65,86 @@ function DraftTools({lesson, solution, reset, keepDraft, resetSaveFailed, saved}
     window.addEventListener('pagehide', save);
     return () => {window.removeEventListener('pagehide', save); save();};
   }, [lesson, solution, keepDraft]);
+  function saveFile(contents: string, name: string) {
+    const url = URL.createObjectURL(new Blob([contents], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url; link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function download() {
     const files = Object.fromEntries(Object.keys(lesson.files).map(path => [path, sandpack.files[path].code]));
-    const blob = new Blob([JSON.stringify({lesson: lesson.id, files}, null, 2)], {type: 'application/json'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = `${lesson.id}-${solution ? 'solution' : 'my-files'}.json`; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus('Downloaded files as JSON. Choose Work locally below for import commands.');
-    setSaveFailed(false);
+    saveFile(JSON.stringify({lesson: lesson.id, files}, null, 2), `${lesson.id}-${solution ? 'solution' : 'my-files'}.json`);
+    setNotice({text: 'Downloaded'});
   }
-  return <div className={styles.tools}>
-    <div className={styles.toolRow}>
-      <ProjectFiles lesson={lesson}/>
-      <div className={styles.actions}>
-        {!solution && oldDraft && <button type="button" className={styles.toolButton} onClick={() => {
-          const url = URL.createObjectURL(new Blob([oldDraft], {type: 'application/json'}));
-          const link = document.createElement('a');
-          link.href = url; link.download = `${lesson.id}-previous-edition.json`; link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          setStatus('Downloaded your previous-edition draft. Its starter differs from this lesson.');
-        }}>Previous draft</button>}
-        <button type="button" className={styles.toolButton} onClick={download}>Download {solution ? 'solution' : 'my files'}</button>
-        {!solution && <button type="button" className={styles.toolButton} aria-label="Reset exercise" onClick={() => {
-          if (window.confirm('Reset this exercise? Your saved edits for this lesson will be replaced by the starter.')) reset();
-        }}>Reset</button>}
-      </div>
-    </div>
-    <span className={styles.saveStatus} data-save-error={saveFailed || undefined} role="status" aria-live="polite" title={status}>{status}</span>
-  </div>;
+  return <>
+    {slots.status && createPortal(<span className={styles.saveStatus} data-save-error={notice?.error || undefined}
+      role="status" aria-live="polite">{notice?.text}</span>, slots.status)}
+    {slots.menu && createPortal(<>
+      <button type="button" role="menuitem" tabIndex={-1} className={menuStyles.menuItem} onClick={download}>
+        Download {solution ? 'solution' : 'my files'}
+      </button>
+      {!solution && oldDraft && <button type="button" role="menuitem" tabIndex={-1} className={menuStyles.menuItem} onClick={() => {
+        saveFile(oldDraft, `${lesson.id}-previous-edition.json`);
+        setNotice({text: 'Downloaded your previous draft'});
+      }}>Download previous draft</button>}
+      <SupportFiles lesson={lesson}/>
+      {!solution && <button type="button" role="menuitem" tabIndex={-1} className={menuStyles.menuItem} onClick={() => {
+        if (window.confirm('Reset this step? Your edits are replaced by the starting code.')) reset();
+      }}>Reset to starting code…</button>}
+    </>, slots.menu)}
+  </>;
 }
 
-function ProjectFiles({lesson}: {lesson: Lesson}) {
+function SupportFiles({lesson}: {lesson: Lesson}) {
   const {sandpack} = useSandpack();
-  const [expanded, setExpanded] = useState(false);
-  return <label className={styles.projectToggle} title="Show supporting project files (read-only)"><input type="checkbox" checked={expanded} onChange={event => {
-    const show = event.target.checked;
-    const active = sandpack.activeFile;
-    for (const path of Object.keys(lesson.files)) {
-      if (!lesson.focusFiles.includes(path)) {
-        if (show) sandpack.openFile(path); else sandpack.closeFile(path);
+  const support = Object.keys(lesson.files).filter(path => !lesson.focusFiles.includes(path));
+  if (!support.length) return null;
+  // Derived from the open tabs, so a snippet that opens a support file keeps this in sync.
+  const shown = support.some(path => sandpack.visibleFiles.includes(path));
+  return <button type="button" role="menuitemcheckbox" aria-checked={shown} tabIndex={-1} className={menuStyles.menuItem}
+    onClick={() => {
+      const active = sandpack.activeFile;
+      for (const path of support) {
+        if (shown) sandpack.closeFile(path); else sandpack.openFile(path);
       }
-    }
-    sandpack.setActiveFile(show || lesson.focusFiles.includes(active) ? active : lesson.activeFile);
-    setExpanded(show);
-  }}/> Support files<span className={styles.srOnly}> (read-only)</span></label>;
+      sandpack.setActiveFile(!shown || lesson.focusFiles.includes(active) ? active : lesson.activeFile);
+    }}>
+    Show support files<span className={menuStyles.srOnly}> (read-only)</span>
+    <span className={menuStyles.check} aria-hidden="true">{shown ? '✓' : ''}</span>
+  </button>;
 }
 
-function Workspace({lesson, view, solution, consoleOpen, consoleId, closeConsole}: {lesson: Lesson; view: PlaygroundView; solution: boolean} & ConsoleControls) {
+function Workspace({lesson, view, solution, slots}: {lesson: Lesson; view: PlaygroundView; solution: boolean; slots: ToolbarSlots}) {
   const id = useId();
+  const tabsId = useId();
+  const consoleId = `${id}-console`;
   const panes = useRef<HTMLDivElement>(null);
   const codePane = useRef<HTMLElement>(null);
   const editor = useRef<React.ComponentRef<typeof SandpackCodeEditor>>(null);
   const [split, setSplit] = useState(60);
   const [dragging, setDragging] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false);
   const drag = useRef<{handle: HTMLDivElement; pointerId: number; startY: number; startSplit: number; height: number} | null>(null);
+  const consoleToggle = useRef<HTMLButtonElement>(null);
   const consoleClose = useRef<HTMLButtonElement>(null);
   const {sandpack} = useSandpack();
   const studio = useLessonStudio();
   const handledRequest = useRef(0);
   const request = studio?.fileRequest;
+  const tests = lesson.chapter === '06';
+  const closeConsole = () => {
+    setConsoleOpen(false);
+    consoleToggle.current?.focus();
+  };
+
+  // The file tabs sit in the toolbar row; point the editor's tab panel at them.
+  useEffect(() => {
+    const panel = codePane.current?.querySelector<HTMLElement>('[role="tabpanel"]');
+    if (!panel) return;
+    panel.id = `${sandpack.activeFile}-${tabsId}-tab-panel`;
+    panel.setAttribute('aria-labelledby', `${sandpack.activeFile}-${tabsId}-tab`);
+  });
+
   useEffect(() => {
     if (!request || !sandpack.files[request.file] || handledRequest.current === request.sequence) return;
     if (sandpack.activeFile !== request.file) {
@@ -126,7 +158,7 @@ function Workspace({lesson, view, solution, consoleOpen, consoleId, closeConsole
       handledRequest.current = request.sequence;
       const cm = editor.current?.getCodemirror();
       if (!cm) {
-        (codePane.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? codePane.current)?.focus();
+        (slots.tabs?.querySelector<HTMLElement>('[aria-selected="true"] button') ?? codePane.current)?.focus();
         return;
       }
       const selection = snippetSelection(cm.state.doc.toString(), request.snippet);
@@ -134,7 +166,7 @@ function Workspace({lesson, view, solution, consoleOpen, consoleId, closeConsole
       cm.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [request, sandpack.activeFile, sandpack]);
+  }, [request, sandpack.activeFile, sandpack, slots.tabs]);
 
   // A mobile Lesson tab may hide the entire workspace with display:none.
   // Observe the actual pane, rather than only window resizes, and remeasure
@@ -204,44 +236,52 @@ function Workspace({lesson, view, solution, consoleOpen, consoleId, closeConsole
   }
 
   return <>
+    {slots.tabs && createPortal(<FileTabs className={styles.fileTabs} activeFileUniqueId={tabsId}/>, slots.tabs)}
     <div className={styles.surface}>
       <div ref={panes} className={styles.panes}>
         {/* Hiding a pane must not unmount its editor or restart its sandbox. */}
         <section ref={codePane} tabIndex={-1} id={`${id}-code`} className={styles.pane} hidden={view === 'preview'}
-          style={{flexGrow: view === 'split' ? split : 1}} aria-label="Code editor">
-          <div className={styles.paneHeading}>Code{solution && <span>Read-only solution</span>}</div>
-          <SandpackCodeEditor ref={editor} showTabs showLineNumbers showInlineErrors wrapContent readOnly={solution}/>
+          style={{flexGrow: view === 'split' ? split : 1}} aria-label={solution ? 'Solution code (read-only)' : 'Code editor'}>
+          {/* Chapter 6 runs tests from its own button; Sandpack's Run would start an unused bundler. */}
+          <SandpackCodeEditor ref={editor} showTabs={false} showLineNumbers showInlineErrors wrapContent
+            showRunButton={!tests} readOnly={solution}/>
         </section>
         <div className={styles.separator} role="separator" tabIndex={0} hidden={view !== 'split'}
-          aria-label={`Resize code and ${lesson.chapter === '06' ? 'test results' : 'live preview'}`} aria-orientation="horizontal" aria-controls={`${id}-code`}
+          aria-label={`Resize code and ${tests ? 'test results' : 'live preview'}`} aria-orientation="horizontal" aria-controls={`${id}-code`}
           aria-valuemin={MIN_SPLIT} aria-valuemax={MAX_SPLIT} aria-valuenow={Math.round(split)}
-          aria-valuetext={`${Math.round(split)}% code, ${100 - Math.round(split)}% preview`}
+          aria-valuetext={`${Math.round(split)}% code, ${100 - Math.round(split)}% ${tests ? 'tests' : 'preview'}`}
           aria-describedby={`${id}-resize-help`} title="Drag to resize, or use Arrow Up / Down, Home and End"
           onPointerDown={startResize} onPointerMove={moveResize} onPointerUp={endResize}
           onPointerCancel={endResize} onLostPointerCapture={endResize} onKeyDown={resizeWithKeyboard}/>
         <span id={`${id}-resize-help`} className={styles.srOnly}>Use Arrow Up or Arrow Down to resize. Home minimizes code; End maximizes code.</span>
         <section id={`${id}-preview`} className={styles.pane} hidden={view === 'code'}
-          style={{flexGrow: view === 'split' ? 100 - split : 1}} aria-label={lesson.chapter === '06' ? 'Test results' : 'Live preview'}>
-          <div className={styles.paneHeading}>{lesson.chapter === '06' ? 'Test results' : 'Live preview'}</div>
-          {lesson.chapter === '06' ? <TestPanel/> : <SandpackPreview showOpenInCodeSandbox={false} showRefreshButton/>}
+          style={{flexGrow: view === 'split' ? 100 - split : 1}} aria-label={tests ? 'Test results' : 'Live preview'}>
+          {tests ? <TestPanel/> : <SandpackPreview showOpenInCodeSandbox={false} showRefreshButton
+            showNavigator={lesson.showNavigator === true}
+            actionsChildren={<button ref={consoleToggle} type="button" className={`course-button ${styles.consoleToggle}`}
+              aria-expanded={consoleOpen} aria-controls={consoleId} onClick={() => setConsoleOpen(value => !value)}>
+              Console
+            </button>}/>}
+          {/* The console sits under the preview, so the app stays clickable while it is open. */}
+          {!tests && <section id={consoleId} className={styles.consoleDrawer} hidden={!consoleOpen || view === 'code'} aria-label="Console and runtime errors"
+            onKeyDown={event => {if (event.key === 'Escape') {event.stopPropagation(); closeConsole();}}}>
+            <div className={styles.drawerHeading}>
+              <span>Console</span>
+              <button ref={consoleClose} type="button" className="course-button" onClick={closeConsole}>Close</button>
+            </div>
+            <SandpackConsole className={styles.consoleOutput} showSyntaxError maxMessageCount={200}/>
+          </section>}
         </section>
       </div>
-      {lesson.chapter !== '06' && <section id={consoleId} className={styles.consoleDrawer} hidden={!consoleOpen} aria-label="Console and runtime errors"
-        onKeyDown={event => {if (event.key === 'Escape') {event.stopPropagation(); closeConsole();}}}>
-        <div className={styles.drawerHeading}>
-          <span>Console and runtime errors</span>
-          <button ref={consoleClose} type="button" className={styles.toolButton} onClick={closeConsole}>Close console</button>
-        </div>
-        <SandpackConsole className={styles.consoleOutput} showSyntaxError maxMessageCount={200}/>
-      </section>}
       {dragging && <div className={styles.dragShield} aria-hidden="true"/>}
     </div>
   </>;
 }
 
-function Editor({lesson, solution, reset, view, initialDraft, keepDraft, resetSaveFailed, saved, ...consoleControls}: {
+function Editor({lesson, solution, reset, view, initialDraft, keepDraft, resetSaveFailed, saved, slots}: {
   lesson: Lesson; solution: boolean; reset: () => void; view: PlaygroundView; initialDraft: Record<string, string> | null;
-} & ConsoleControls & DraftMemory) {
+  slots: ToolbarSlots;
+} & DraftMemory) {
   const {colorMode} = useColorMode();
   const [initial] = useState(() => {
     if (solution) return lesson.solution;
@@ -267,12 +307,14 @@ function Editor({lesson, solution, reset, view, initialDraft, keepDraft, resetSa
   return <SandpackProvider className={styles.playground} template="react-ts" theme={colorMode === 'dark' ? editorDark : editorLight}
     files={files} customSetup={customSetup}
     options={options}>
-    <DraftTools lesson={lesson} solution={solution} reset={reset} keepDraft={keepDraft} resetSaveFailed={resetSaveFailed} saved={saved}/>
-    <Workspace lesson={lesson} view={view} solution={solution} {...consoleControls}/>
+    <DraftTools lesson={lesson} solution={solution} reset={reset} keepDraft={keepDraft} resetSaveFailed={resetSaveFailed} saved={saved} slots={slots}/>
+    <Workspace lesson={lesson} view={view} solution={solution} slots={slots}/>
   </SandpackProvider>;
 }
 
-export default function Playground({lesson, solution, view = 'split', ...consoleControls}: {lesson: Lesson; solution: boolean; view?: PlaygroundView} & ConsoleControls) {
+export default function Playground({lesson, solution, view = 'split', slots}: {
+  lesson: Lesson; solution: boolean; view?: PlaygroundView; slots: ToolbarSlots;
+}) {
   const [generation, setGeneration] = useState(0);
   const [resetting, setResetting] = useState(false);
   const memory = useRef<Record<string, string> | null>(null);
@@ -291,8 +333,8 @@ export default function Playground({lesson, solution, view = 'split', ...console
     setGeneration(value => value + 1);
     setResetting(false);
   }, [resetting, lesson]);
-  if (resetting) return <p role="status">Restoring the starter…</p>;
+  if (resetting) return <p role="status">Restoring the starting code…</p>;
   return <Editor key={`${solution}-${generation}`} lesson={lesson} solution={solution} view={view}
     initialDraft={memory.current} keepDraft={keepDraft} resetSaveFailed={resetSaveFailed} saved={saved}
-    reset={() => setResetting(true)} {...consoleControls}/>;
+    reset={() => setResetting(true)} slots={slots}/>;
 }

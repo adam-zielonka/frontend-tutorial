@@ -1,26 +1,28 @@
+---
+sidebar_position: 40
+---
+
 # 4. MobX in React
 
-Click **+1** on one counter. Its value changes, and the total for the whole page should change with it. You’ll build up to that interaction in the [counter app](https://github.com/adam-zielonka/mobx-example), starting with one number on screen.
+React for me is functions that render the user interface, and MobX is classes that hold the state of the application. In this chapter I'll show you how easy and powerful that connection is.
 
-The button calls an *action* to change a value in the model. A React component that observes that value can then show the new count. Once you have several counters, the model can *compute* their total and the number of slots left. Finally, you’ll make it possible to close the page and come back to the same collection.
+We'll build counters: a value and five buttons that change it. Then more counters, a limit, a sum and a field where you type the value. You need only two spells for that. The two Bonus lessons at the end keep the counters in the URL and in localStorage.
+
+The finished app is [mobx-example](https://github.com/adam-zielonka/mobx-example) ([demo](https://adam-zielonka.github.io/mobx-example/)). Its code is a little older than these lessons (`deleteCounter`, `addOne`), so use it as a reference, not as a starting point. In your own Vite project, MobX is one command away:
+
+```shell
+pnpm add mobx mobx-react-lite
+```
 
 ## Lessons
 
-1. [Build the counter layout](./04-mobx/01-counter-layout.mdx).
-2. [Make the counter interactive](./04-mobx/02-local-state.mdx).
-3. [Create an observable counter store](./04-mobx/03-observable-store.mdx).
-4. [Subscribe React with observer](./04-mobx/04-react-observer.mdx).
-5. [Manage multiple counters](./04-mobx/05-counter-collection.mdx).
-6. [Derive capacity and the total](./04-mobx/06-computed-capacity.mdx).
-7. [Remove a counter safely](./04-mobx/07-counter-removal.mdx).
-8. [Serialize and validate counter values](./04-mobx/08-url-state.mdx).
-9. [Restore counters from a URL](./04-mobx/09-restore-url.mdx).
-10. [Synchronize the URL and dispose the reaction](./04-mobx/10-url-reaction.mdx).
-11. [Restore a storage snapshot as fallback](./04-mobx/09-persistence.mdx).
-12. [Save snapshots and clean up both effects](./04-mobx/12-storage-autorun.mdx).
-13. [Edit a value directly](./04-mobx/13-edit-value.mdx) — local guided continuation.
-14. [Inspect the model](./04-mobx/14-inspect-model.mdx) — debugger and original-project comparison.
-
-Steps 4.1–4.12 each have a separate browser draft, so edits in one step do not carry into the next. Continue locally in 4.13–4.14. See [course help](./course-help) for editor, preview and local setup.
-
-[Observable state](https://mobx.js.org/observable-state.html) · [Actions](https://mobx.js.org/actions.html) · [React integration](https://mobx.js.org/react-integration.html) · [Computed values](https://mobx.js.org/computeds.html) · [Reactions](https://mobx.js.org/reactions.html)
+1. [Counter with useState](./04-mobx/01-counter-state.mdx)
+2. [Create store + first spell](./04-mobx/02-first-spell.mdx)
+3. [Second spell: observer](./04-mobx/03-second-spell.mdx)
+4. [Global store + action for adding](./04-mobx/04-global-store.mdx)
+5. [Limit number of counters](./04-mobx/05-limit.mdx)
+6. [Action for deleting](./04-mobx/06-delete.mdx)
+7. [Sum of all counters](./04-mobx/07-sum.mdx)
+8. [Value to input](./04-mobx/08-value-to-input.mdx)
+9. [Reaction (Bonus)](./04-mobx/09-reaction.mdx)
+10. [Autorun (Bonus)](./04-mobx/10-autorun.mdx)

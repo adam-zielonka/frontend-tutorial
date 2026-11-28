@@ -22,6 +22,8 @@
   outline-offset: 2px;
 }
 @media (max-width: 999px) {
+  /* The narrow field has no room for the Ctrl K hint; it would cover the placeholder. */
+  .search :global([class*='searchHintContainer']) {display: none;}
   .search :global(.navbar__search-input) {height: 44px;}
   .search :global(.navbar__search > button) {width: 40px; height: 40px;}
   .search :global(.navbar__search-input:focus) {padding-right: 2.75rem;}

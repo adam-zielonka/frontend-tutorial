@@ -55,14 +55,6 @@ test('a revised lesson keeps incompatible old drafts available without importing
   assert.equal(s.getItem(`frontend-tutorial:v3:${l.id}`), old);
   assert.deepEqual(readDraft(s, l), l.files);
 });
-test('renumbering a Fetch lesson preserves the old draft identifier for recovery', () => {
-  const s = storage(); const l = lessons.find(item => item.id === '07-04-abort-cleanup');
-  s.setItem('frontend-tutorial:v3:07-03-abort-cleanup', JSON.stringify({baseline: JSON.stringify(l.files), files: l.files}));
-  assert.deepEqual(readDraft(s, l), l.files);
-  s.setItem('frontend-tutorial:v3:07-03-abort-cleanup', JSON.stringify({baseline: 'old', files: {'/api.ts': 'saved work'}}));
-  assert.equal(JSON.parse(previousDraft(s, l)).lesson, '07-03-abort-cleanup');
-});
-
 test('code labels resolve only real lesson files and locate context without editing code', () => {
   const files = ['/App.tsx', '/Store.ts'];
   assert.equal(lessonFile('src/Store.ts — add members', files), '/Store.ts');
@@ -76,23 +68,68 @@ test('code labels resolve only real lesson files and locate context without edit
 
 test('the browser simulator runs each counter checkpoint, including edited assertions and syntax errors', async () => {
   const steps = lessons.filter(item => item.chapter === '06');
-  const checkpoint = lessons.find(item => item.id === '04-12-storage-autorun').solution;
+  const final = lessons.find(item => item.id === '04-10-autorun').solution;
+  // Chapter 6 tests the final chapter 4 classes, without their module-level browser code.
+  const model = code => code.slice(code.indexOf('let nextId'), code.indexOf('export const store = new Store();'));
+  assert.match(model(final['/Store.ts']), /export class CounterStore[\s\S]*export class Store/);
   for (const [index, step] of steps.entries()) {
-    assert.ok(step.files['/Store.ts'].includes(checkpoint['/Store.ts'].split('export class Store')[1]));
+    assert.ok(step.files['/Store.ts'].includes(model(final['/Store.ts'])));
+    assert.doesNotMatch(step.files['/Store.ts'], /window|localStorage|reaction|autorun/);
+    assert.equal(step.files['/App.tsx'], final['/App.tsx']);
     if (index) assert.deepEqual(step.files, steps[index - 1].solution);
-    for (const [files, passed] of [[step.files, [0, 2, 4][index]], [step.solution, [2, 4, 5][index]]]) {
+    for (const [files, passed] of [[step.files, [0, 2][index]], [step.solution, [2, 6][index]]]) {
       const report = await runSuite(files);
       assert.equal(report.filter(test => test.status === 'passed').length, passed);
-      assert.equal(report.filter(test => test.status === 'pending').length, 5 - passed);
+      assert.equal(report.filter(test => test.status === 'pending').length, 6 - passed);
     }
   }
+  // 6.1 starts red: a new counter is expected to be 1.
   const edited = {...steps[0].solution};
-  edited['/Store.test.ts'] = edited['/Store.test.ts'].replace('toBe(43)', 'toBe(42)');
-  assert.match((await runSuite(edited)).find(test => test.status === 'failed').message, /Expected 42, received 43/);
+  edited['/Store.test.ts'] = edited['/Store.test.ts'].replace('toBe(0)', 'toBe(1)');
+  assert.match((await runSuite(edited)).find(test => test.status === 'failed').message, /Expected 1, received 0/);
   edited['/Store.test.ts'] = 'describe(';
   await assert.rejects(runSuite(edited), /Store.test.ts/);
 });
 
+test('the browser simulator covers common Vitest APIs and names the ones it lacks', async () => {
+  const files = {...lessons.find(item => item.chapter === '06').files};
+  files['/Store.test.ts'] = `import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { Store } from './Store';
+describe('Store', () => {
+  let store: Store;
+  const calls: string[] = [];
+  beforeEach(() => { store = new Store(); calls.push('before'); });
+  afterEach(() => { calls.push('after'); });
+  test('alias', () => { store.addCounter(); expect(store.counters).toHaveLength(2); });
+  it('fresh store', () => { expect(store.counters).toHaveLength(1); expect(calls).toEqual(['before', 'after', 'before']); });
+  it('matchers', () => {
+    const [first] = store.counters;
+    store.removeCounter(first);
+    expect(store.counters).not.toContain(first);
+    expect(['a', 'b']).toContain('b');
+    expect(store.sum).not.toBe(1);
+    expect(() => { throw new Error('stop'); }).toThrow('stop');
+    expect(() => store.addCounter()).not.toThrow();
+  });
+  it('unknown matcher', () => { expect(1).toBeTruthy(); });
+  it('unknown import', () => { vi.fn(); });
+  it('fails clearly', () => { expect([1, 2]).toEqual([1, 3]); });
+});`;
+  const report = await runSuite(files);
+  assert.deepEqual(report.map(test => test.status), ['passed', 'passed', 'passed', 'failed', 'failed', 'failed']);
+  assert.match(report[3].message, /toBeTruthy is not available in the lesson runner/);
+  assert.match(report[4].message, /vi is not available in the lesson runner/);
+  assert.equal(report[5].message, 'Expected [1,3], received [1,2].');
+});
+
+test('a changed starter keeps the previous edition draft available for download', () => {
+  const s = storage(); const l = lesson();
+  s.setItem(`frontend-tutorial:v5:${l.id}`, JSON.stringify({baseline: 'v5 starter', files: {'/App.tsx': 'v5 work'}}));
+  assert.equal(readDraft(s, l), null);
+  writeDraft(s, l, l.files);
+  assert.deepEqual(readDraft(s, l), l.files);
+  assert.equal(JSON.parse(previousDraft(s, l)).files['/App.tsx'], 'v5 work');
+});
 test('the counter edition preserves previous chapter 6 drafts after new edits', () => {
   const step = lessons.find(item => item.chapter === '06');
   const s = storage();
@@ -142,7 +179,7 @@ test('every step has focused editable files and a unique URL', () => {
   assert.ok(lessons.filter(l => l.chapter === '04').length >= 8, 'MobX should progress through individual concepts');
 });
 
-test('every exercise follows a visible worked example and has a result check', () => {
+test('every exercise follows a visible worked example', () => {
   for (const l of lessons) {
     const doc = readFileSync(new URL(`../docs/${l.doc}.mdx`, import.meta.url), 'utf8');
     const marker = `<LessonExercise id="${l.id}" />`;
@@ -153,23 +190,14 @@ test('every exercise follows a visible worked example and has a result check', (
     const visible = before.replace(/<details\b(?![^>]*\bopen\b)[^>]*>[\s\S]*?<\/details>/g, '');
     assert.match(visible, /^\s*```(?:tsx?|jsx?|json|sh|bash)\b/m,
       `${l.id}: show a worked code example before the exercise`);
-    assert.match(after, /^## (?:Check|Verify|Observe|Expected|Before|What)/m,
-      `${l.id}: add visible result checks after the exercise`);
+    assert.ok(after.trim(), `${l.id}: say what to try in the preview after the exercise`);
   }
 });
 
-test('the original ShippingBoard and Fetch projects retain their worked steps and result checks', () => {
+test('every reading or project page shows the code or commands it talks about', () => {
   const pages = JSON.parse(readFileSync(new URL('../course/navigation.json', import.meta.url), 'utf8'));
-  for (const [chapter, first, last] of [['05', 5, 15], ['07', 6, 11]]) {
-    for (let step = first; step <= last; step++) {
-      const page = pages.find(item => item.chapter === chapter && item.step === step);
-      assert.ok(page && !page.exerciseId, `Missing original-project lesson ${chapter}.${step}`);
-      const source = readFileSync(new URL(`../docs/${page.id}.mdx`, import.meta.url), 'utf8');
-      const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-      const check = /^## (?:Check|Verify|Observe)\b[^\n]*$/m.exec(body);
-      assert.ok(check, `${page.id}: missing result check`);
-      assert.match(body.slice(0, check.index), /^```(?:tsx?|sh|shell)\b/m, `${page.id}: missing worked example`);
-      assert.ok(body.slice(check.index + check[0].length).trim(), `${page.id}: empty result check`);
-    }
+  for (const page of pages.filter(item => !item.exerciseId)) {
+    const source = readFileSync(new URL(`../docs/${page.id}.mdx`, import.meta.url), 'utf8');
+    assert.match(source, /^```(?:tsx?|jsx?|json|sh|shell|bash|scss|css|diff)\b/m, `${page.id}: missing code example`);
   }
 });

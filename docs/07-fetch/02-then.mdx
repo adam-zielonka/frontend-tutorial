@@ -1,0 +1,31 @@
+---
+title: "7.2. Fetch using then"
+slug: /07-fetch/02-then
+sidebar_position: 2
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+The same request can be written without `await`, as a chain of [`then`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then) calls. Each `then` gets what the previous one returned:
+
+```ts title="/api.ts"
+getRamps(): Promise<Ramp[]> {
+  return fetch(BASE_URL + 'RAMPS.json')
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      return response.json() as Promise<RampResponse[]>;
+    })
+    .then(json => json.map(r => new Ramp(r.ramp_id, r.description)));
+}
+```
+
+Watch the two `return`s: `return response.json()` passes the JSON to the next `then`, and `return fetch(...)` gives the whole chain to the store. Forget either and the chain breaks. There is no `async` this time: the chain is already a promise.
+
+Which one is better? The one you read more easily. In ShippingBoard you'll write one of each.
+
+<LessonExercise id="07-02-then" />
+
+The preview shows the same seven ramps. That's the point: one request, two ways to write it.

@@ -1,0 +1,82 @@
+---
+title: "5.4. Create RampBox"
+slug: /05-shippingboard/04-ramp-box
+sidebar_position: 4
+course_illustration: "/course/shippingboard/04-ramp-box.png"
+course_illustration_frame: browser
+course_illustration_url: "localhost:5173"
+course_illustration_alt: "The dashboard with seven striped RampBoxes, A to G. Each box still says Value."
+course_illustration_description: "One box for every ramp in the store."
+---
+
+Now the dashboard itself. Start with a box for one ramp. Of course we need styles too, and they're already waiting in `Ramp.scss`:
+
+```tsx title="src/components/RampBox.tsx"
+import { Card, Elevation } from "@blueprintjs/core";
+import { observer } from "mobx-react-lite";
+import "./Ramp.scss";
+
+export const RampBox = observer(() => {
+  return <Card className="Ramp" elevation={Elevation.ONE}>
+    <header>Title</header>
+    <main>
+      Value
+    </main>
+  </Card>;
+});
+```
+
+And use this box in `Content`, in place of "Ramps":
+
+```tsx title="src/components/Content.tsx"
+// highlight-next-line
+import { RampBox } from "./RampBox";
+
+// ...
+
+  return <div className="Content">
+    // highlight-next-line
+    <RampBox/>
+  </div>;
+```
+
+You get one striped box. Now let's use the ramps we have in the store. `RampBox` gets a `ramp` and shows its description:
+
+```tsx title="src/components/RampBox.tsx"
+import { Card, Elevation } from "@blueprintjs/core";
+import { observer } from "mobx-react-lite";
+// highlight-next-line
+import { Ramp } from "../store/Ramp";
+import "./Ramp.scss";
+
+// highlight-next-line
+export const RampBox = observer(({ ramp }: { ramp: Ramp }) => {
+  return <Card className="Ramp" elevation={Elevation.ONE}>
+    // highlight-next-line
+    <header>{ramp.description}</header>
+    <main>
+      Value
+    </main>
+  </Card>;
+});
+```
+
+And `Content` passes every ramp from the store:
+
+```tsx title="src/components/Content.tsx"
+export const Content = observer(() => {
+  // highlight-next-line
+  const { ui, ramps } = store;
+
+  if (ui.isLoadingsOpen) {
+    return <LoadingsTable/>;
+  }
+
+  return <div className="Content">
+    // highlight-next-line
+    {ramps.map(ramp => <RampBox key={ramp.id} ramp={ramp} />)}
+  </div>;
+});
+```
+
+Now the dashboard has seven boxes, A to G.

@@ -1,0 +1,40 @@
+---
+title: "4.5. Limit number of counters"
+slug: /04-mobx/05-limit
+sidebar_position: 5
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Sometimes we need to say to users: stop, you can't do this. You can only have four counters. So we add a getter that tells us whether the user can add more, and the action checks it too:
+
+```ts title="/Store.ts"
+export class Store {
+  // ...
+  // highlight-start
+  get canAddMoreCounters(): boolean {
+    return this.counters.length < 4;
+  }
+  // highlight-end
+
+  addCounter = () => {
+    // highlight-next-line
+    if (!this.canAddMoreCounters) return;
+    this.counters.push(new CounterStore());
+  };
+}
+```
+
+A getter in a store is a [computed value](https://mobx.js.org/computeds.html). MobX calculates it again only when `counters` changes, and when the result changes, every component that reads it renders again.
+
+We can disable or hide the button when we're full of counters. Let's hide it:
+
+```tsx title="/App.tsx"
+    {store.canAddMoreCounters && (
+      <button onClick={store.addCounter}>+</button>
+    )}
+```
+
+<LessonExercise id="04-05-limit" />
+
+Add counters until the **+** disappears.

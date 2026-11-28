@@ -5,18 +5,13 @@ import ColorModeToggle from '@theme/Navbar/ColorModeToggle';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useLocation} from '@docusaurus/router';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
-import {course, coursePages, lastLessonKey, repository, type Lesson} from '../../lib/course';
+import {courseChapters, coursePages, lastLessonKey, repository, type Lesson} from '../../lib/course';
 import {CodeWorkspace} from '../LessonExercise';
 import CourseIllustration from '../CourseIllustration';
 import {LessonStudioContext, type StudioPanel} from './context';
 import styles from './styles.module.css';
 
-const overviewPaths = [
-  'ch-01-00-explain-the-tool-set', 'ch-02-00-tools-around-development',
-  'ch-03-00-create-base-for-your-app', 'ch-04-00-mobx-and-react',
-  'ch-05-00-shippingboard-lite', 'ch-06-00-tests',
-  'ch-07-00-fetch', 'ch-08-00-ui5-web-components',
-];
+const overviewPaths = courseChapters.map(chapter => chapter.id);
 
 type IllustrationTopic = React.ComponentProps<typeof CourseIllustration>['topic'];
 
@@ -32,7 +27,6 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
   const [fileRequest, setFileRequest] = useState<{file: string; snippet: string | undefined; sequence: number} | null>(null);
   const [readingWidth, setReadingWidth] = useState(38);
   const [dragging, setDragging] = useState(false);
-  const [desktopView, setDesktopView] = useState<'split' | 'code' | 'preview'>('split');
   const body = useRef<HTMLElement>(null);
   const resizePointer = useRef<{element: HTMLDivElement; id: number} | null>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -42,21 +36,28 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
   const firstLocation = useRef(true);
   const currentPage = coursePages.find(page => page.id === metadata.id);
   const chapterIndex = currentPage ? Number(currentPage.chapter) - 1 : overviewPaths.indexOf(metadata.id);
-  const chapterSteps = course.filter(item => Number(item.chapter) === chapterIndex + 1);
   const chapterPages = coursePages.filter(item => Number(item.chapter) === chapterIndex + 1);
-  const chapterTitle = chapterSteps[0]?.chapterTitle;
+  const chapterTitle = courseChapters[chapterIndex]?.title;
   const step = currentPage?.step;
   const topic: IllustrationTopic = chapterIndex < 0 ? 'intro' : String(chapterIndex + 1).padStart(2, '0') as IllustrationTopic;
   const panels: StudioPanel[] = lesson ? ['lesson', 'code', 'preview'] : ['lesson', 'illustration'];
   const artwork = frontMatter as typeof frontMatter & {
     course_illustration?: string; course_illustration_alt?: string; course_illustration_description?: string;
+    course_illustration_frame?: string; course_illustration_url?: string;
   };
+  const pageTitle = currentPage?.title ?? metadata.title;
   const illustration = typeof artwork.course_illustration === 'string' ? {
     src: artwork.course_illustration,
-    title: currentPage?.title ?? metadata.title,
+    title: pageTitle,
     alt: artwork.course_illustration_alt ?? metadata.title,
     description: artwork.course_illustration_description ?? '',
+    frame: artwork.course_illustration_frame === 'browser' ? 'browser' as const : undefined,
+    url: artwork.course_illustration_url,
   } : undefined;
+  // Most lessons have one or two sections; a contents menu helps only on longer pages.
+  const contents = toc.filter(heading => heading.level <= 3);
+  const position = currentPage ? `Chapter ${chapterIndex + 1} · Step ${step} of ${chapterPages.length}`
+    : chapterIndex >= 0 ? `Chapter ${chapterIndex + 1} · Introduction` : 'Lessons';
   const endResize = useCallback(() => {
     const pointer = resizePointer.current;
     resizePointer.current = null;
@@ -169,7 +170,6 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
   return <LessonStudioContext.Provider value={{solution, files: Object.keys(lesson?.files ?? {}), fileRequest,
     openFile: (file, snippet) => {
       setPanel('code');
-      if (desktopView === 'preview') setDesktopView('split');
       setFileRequest(previous => ({file, snippet, sequence: (previous?.sequence ?? 0) + 1}));
     }}}>
     <div className={styles.studio} data-lesson-studio data-panel={panel} data-page-kind={lesson ? 'exercise' : 'introduction'}>
@@ -178,45 +178,61 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
           <img src={logo} alt="" width="32" height="32" />
           <span>Frontend tutorial</span>
         </Link>
-        <div ref={menuAnchor} className={styles.menuAnchor} onKeyDown={event => {
-          if (menuOpen && event.key === 'Escape') {
-            event.preventDefault();
-            event.stopPropagation();
-            closeMenuAndFocus();
-          }
-        }}>
-          <button ref={menuButton} type="button" className={styles.menuButton}
-            aria-expanded={menuOpen} aria-controls="course-menu" onClick={event => {
-              // Safari does not focus buttons on pointer clicks by default.
-              event.currentTarget.focus({preventScroll: true});
-              setMenuOpen(open => !open);
-            }}>
-            <span className={styles.menuText}>
-              <span className={styles.menuLabel}>Lessons{chapterTitle && ` · Chapter ${chapterIndex + 1}`}</span>
-              <strong>{currentPage?.title ?? chapterTitle ?? metadata.title}</strong>
-            </span>
-            <span className={styles.chevron} aria-hidden="true" />
-          </button>
-          <div ref={menu} id="course-menu" className={styles.courseMenu} hidden={!menuOpen}>
-            <nav aria-label="Course lessons">
-              <Link className={styles.courseHome} to={base} aria-current={metadata.id === 'README' ? 'page' : undefined}
-                onClick={closeMenu}>Course introduction</Link>
-              {overviewPaths.map((overview, index) => {
-                const steps = coursePages.filter(item => Number(item.chapter) === index + 1);
-                return <details key={overview} open={index === chapterIndex}>
-                  <summary>{index + 1}. {course.find(item => Number(item.chapter) === index + 1)?.chapterTitle}</summary>
-                  <Link className={styles.overviewLink} to={`${base}${overview}`} aria-current={metadata.id === overview ? 'page' : undefined}
-                    onClick={closeMenu}>Chapter introduction</Link>
-                  <ol role="list">{steps.map(item => <li key={item.id}>
-                    <Link to={`${base}${item.path}`} aria-current={item.id === metadata.id ? 'page' : undefined}
-                      onClick={closeMenu}>{Number(item.chapter)}.{item.step}. {item.title}</Link>
-                  </li>)}</ol>
-                </details>;
-              })}
-              <Link className={styles.courseHome} to={`${base}course-help`} onClick={closeMenu}
-                aria-current={metadata.id === 'course-help' ? 'page' : undefined}>Course help</Link>
-            </nav>
+        <div className={styles.navigation}>
+          <div ref={menuAnchor} className={styles.menuAnchor} onKeyDown={event => {
+            if (menuOpen && event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              closeMenuAndFocus();
+            }
+          }}>
+            <button ref={menuButton} type="button" className={styles.menuButton} title="All lessons"
+              aria-expanded={menuOpen} aria-controls="course-menu" onClick={event => {
+                // Safari does not focus buttons on pointer clicks by default.
+                event.currentTarget.focus({preventScroll: true});
+                setMenuOpen(open => !open);
+              }}>
+              <span className={styles.menuText}>
+                <span className={styles.menuLabel}>{position}</span>
+                <strong>{currentPage?.title ?? chapterTitle ?? metadata.title}</strong>
+              </span>
+              <span className={styles.chevron} aria-hidden="true" />
+            </button>
+            <div ref={menu} id="course-menu" className={styles.courseMenu} hidden={!menuOpen}>
+              <nav aria-label="Course lessons">
+                <Link className={styles.courseHome} to={base} aria-current={metadata.id === 'README' ? 'page' : undefined}
+                  onClick={closeMenu}>Course introduction</Link>
+                {overviewPaths.map((overview, index) => {
+                  const steps = coursePages.filter(item => Number(item.chapter) === index + 1);
+                  return <details key={overview} open={index === chapterIndex}>
+                    <summary>{index + 1}. {courseChapters[index].title}</summary>
+                    <Link className={styles.overviewLink} to={`${base}${overview}`} aria-current={metadata.id === overview ? 'page' : undefined}
+                      onClick={closeMenu}>Chapter introduction</Link>
+                    <ol role="list">{steps.map(item => <li key={item.id}>
+                      <Link to={`${base}${item.path}`} aria-current={item.id === metadata.id ? 'page' : undefined}
+                        onClick={closeMenu}>{Number(item.chapter)}.{item.step}. {item.title}</Link>
+                    </li>)}</ol>
+                  </details>;
+                })}
+                <Link className={styles.courseHome} to={`${base}course-help`} onClick={closeMenu}
+                  aria-current={metadata.id === 'course-help' ? 'page' : undefined}>Course help</Link>
+              </nav>
+            </div>
           </div>
+          <nav className={styles.arrows} aria-label="Adjacent lessons">
+            {metadata.previous ? <Link to={metadata.previous.permalink} title={metadata.previous.title}
+              aria-label={`Previous: ${metadata.previous.title}`}>←</Link> : <span aria-hidden="true" />}
+            {metadata.next ? <Link to={metadata.next.permalink} title={metadata.next.title}
+              aria-label={`Next: ${metadata.next.title}`}>→</Link> : <span aria-hidden="true" />}
+          </nav>
+          {contents.length >= 3 && <label className={styles.contents}>
+            <span className={styles.srOnly}>Jump to a section of this page</span>
+            <select value="" onChange={event => jumpToHeading(event.target.value)}>
+              <option value="" disabled>On this page</option>
+              {contents.map(heading =>
+                <option key={heading.id} value={heading.id}>{heading.value.replace(/<[^>]+>/g, '')}</option>)}
+            </select>
+          </label>}
         </div>
         <div className={styles.utilities}>
           <a className={styles.repo} href={repository}>GitHub</a>
@@ -249,24 +265,6 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
         <section id="lesson-reading" className={styles.readingPane}
           role={narrow ? 'tabpanel' : 'region'} aria-label={narrow ? undefined : 'Lesson instructions'}
           aria-labelledby={narrow ? 'tab-lesson' : undefined}>
-          <div className={styles.readingTools}>
-            {currentPage ? <Link className={styles.position} to={`${base}${overviewPaths[chapterIndex]}`}
-              title={chapterTitle} aria-label={`Step ${step} of ${chapterPages.length}. Open chapter overview: ${chapterTitle}`}>Step {step} of {chapterPages.length}</Link>
-              : chapterIndex >= 0 && <span>Chapter {chapterIndex + 1} overview</span>}
-            {toc.length > 0 && <label className={styles.contents}>
-              <select aria-label="Jump to lesson section" value="" onChange={event => jumpToHeading(event.target.value)}>
-                <option value="" disabled>On this page</option>
-                {toc.filter(heading => heading.level <= 3).map(heading =>
-                  <option key={heading.id} value={heading.id}>{heading.value.replace(/<[^>]+>/g, '')}</option>)}
-              </select>
-            </label>}
-            <nav className={styles.arrows} aria-label="Adjacent lessons">
-              {metadata.previous && <Link to={metadata.previous.permalink} title={metadata.previous.title}
-                aria-label={`Previous: ${metadata.previous.title}`}>←</Link>}
-              {metadata.next && <Link to={metadata.next.permalink} title={metadata.next.title}
-                aria-label={`Next: ${metadata.next.title}`}>→</Link>}
-            </nav>
-          </div>
           <div className={styles.reading} tabIndex={0} aria-label="Read the lesson">
             {children}
           </div>
@@ -301,14 +299,10 @@ export default function LessonStudio({lesson, children}: {lesson: Lesson | undef
         <section id="lesson-workspace" className={styles.workspace}
           role={narrow ? 'tabpanel' : 'region'} aria-label={narrow ? undefined : lesson ? 'Practice workspace' : 'Topic illustration'}
           aria-labelledby={narrow ? `tab-${lesson ? panel === 'preview' ? 'preview' : 'code' : 'illustration'}` : undefined}>
+          {/* Desktop always shows code and preview; drag the separator to resize them. */}
           {lesson ? <CodeWorkspace lesson={lesson} solution={solution} onSolutionChange={setSolution}
-            view={narrow ? panel === 'preview' ? 'preview' : 'code' : desktopView}
-            viewControls={<div className={styles.viewButtons} role="group" aria-label="Workspace view">
-              {(['split', 'code', 'preview'] as const).map(view => <button type="button" key={view}
-                aria-pressed={desktopView === view} onClick={() => setDesktopView(view)}>
-                {view === 'code' ? 'Code' : view === 'split' ? lesson.chapter === '06' ? 'Code + tests' : 'Code + preview' : lesson.chapter === '06' ? 'Tests' : 'Preview'}
-              </button>)}
-            </div>} /> : <CourseIllustration topic={topic} illustration={illustration} />}
+            view={narrow ? panel === 'preview' ? 'preview' : 'code' : 'split'} />
+            : <CourseIllustration topic={topic} illustration={illustration} pageTitle={pageTitle} />}
         </section>
         {dragging && <div className={styles.dragShield} />}
       </main>

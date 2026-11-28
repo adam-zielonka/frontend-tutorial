@@ -1,0 +1,61 @@
+---
+title: "6.3. More testing (Bonus)"
+slug: /06-tests/03-more-testing
+sidebar_position: 3
+---
+
+## In your own project
+
+Install the tools for testing:
+
+```shell
+pnpm add -D vitest happy-dom
+```
+
+- [Vitest](https://vitest.dev/) writes and runs our tests.
+- [happy-dom](https://github.com/capricorn86/happy-dom) emulates the browser API, so a test can render a component.
+
+Store tests don't need a browser, but component tests do. We add the test config to `vite.config.ts`, so the app and the tests share one config:
+
+```ts title="vite.config.ts"
+// highlight-next-line
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  // highlight-start
+  test: {
+    environment: 'happy-dom',
+  },
+  // highlight-end
+});
+```
+
+Then add the scripts and run `pnpm test`. It watches your files and runs the tests again on every save.
+
+```json title="package.json"
+{
+  "scripts": {
+    "test": "vitest",
+    "test-coverage": "vitest run --coverage"
+  }
+}
+```
+
+For the tests I wrote for the mobx-example demo, see its [Store.test.ts](https://github.com/adam-zielonka/mobx-example/blob/02e70f73629d15da431d858da7132eeab5b91dbb/src/Store.test.ts). Its actions have other names (`addOne`, `add100`), but the tests follow the same list.
+
+## Coverage
+
+Coverage shows which lines your tests never ran. It needs one more package:
+
+```shell
+pnpm add -D @vitest/coverage-v8
+pnpm test-coverage
+```
+
+A high number doesn't mean the tests check the right things, but a file at 0% tells you where to look.
+
+## End-to-end testing
+
+If we want to test the way users use the application, we can use [Playwright](https://playwright.dev/). It opens a real browser, clicks the buttons and checks what's on the screen. It's much slower than Vitest, so I'd keep it for the few paths that really matter.

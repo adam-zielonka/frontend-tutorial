@@ -1,0 +1,42 @@
+---
+title: "8.2. Add an icon and a design"
+slug: /08-ui5/02-icon-and-design
+sidebar_position: 2
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Now let's customize the button: add an icon and a design.
+
+`design="Emphasized"` makes Load pallet the main action on the screen. The icon needs one more step: [UI5 icons](https://ui5.github.io/webcomponents/docs/advanced/using-icons/) live in their own package, and you import each one before `icon="add"` can find it. While you're here, add a Reset button with the `refresh` icon. It needs its own import too.
+
+```tsx title="/App.tsx"
+import { Button } from '@ui5/webcomponents-react/Button';
+// highlight-start
+import '@ui5/webcomponents-icons/dist/add.js';
+import '@ui5/webcomponents-icons/dist/refresh.js';
+// highlight-end
+import './styles.css';
+```
+
+```tsx title="/App.tsx"
+<p>{loaded} / 10 pallets loaded</p>
+<Button
+  // highlight-next-line
+  icon="add"
+  // highlight-next-line
+  design="Emphasized"
+  onClick={() => setLoaded(loaded + 1)}
+>
+  Load pallet
+</Button>
+// highlight-start
+<Button icon="refresh" onClick={() => setLoaded(0)}>
+  Reset
+</Button>
+// highlight-end
+```
+
+<LessonExercise id="08-02-icon-and-design" />
+
+Load pallet turns SAP blue. Pick another icon from the [icon list](https://ui5.github.io/webcomponents/icons/), or try `design="Transparent"` on Reset.

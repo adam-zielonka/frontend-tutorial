@@ -1,0 +1,46 @@
+---
+title: "4.8. Value to input"
+slug: /04-mobx/08-value-to-input
+sidebar_position: 8
+---
+
+import LessonExercise from '@site/src/components/LessonExercise';
+
+Clicking **+100** forty times to get 4000 is no fun, so let users type the value. An input gives us text. The action turns it into a number and ignores anything that isn't one:
+
+```ts title="/Store.ts"
+export class CounterStore {
+  // ...
+  // highlight-start
+  setValue = (value: string) => {
+    if (!isNaN(+value)) this.value = +value;
+  };
+  // highlight-end
+}
+```
+
+In `Counter`, replace the `output` with an input:
+
+```tsx title="/App.tsx"
+  // highlight-next-line
+  const { value, add, reset, setValue } = counter;
+
+  return <div className="counter">
+    {/* highlight-start */}
+    <input aria-label="Value" value={value}
+      onChange={e => setValue(e.target.value)} />
+    {/* highlight-end */}
+```
+
+**Console in browser.** Our store lives outside React, so we can also put it on `window` and play with it from the browser console. Add this at the end of `/Store.ts`:
+
+```ts title="/Store.ts"
+declare global {
+  interface Window { store: Store }
+}
+window.store = store;
+```
+
+<LessonExercise id="04-08-value-to-input" />
+
+Type 42, then click **+1**. Then open your browser's DevTools, switch the console from `top` to the preview frame, and run `store.addCounter()`.

@@ -40,7 +40,7 @@ export default function TestPanel() {
       <button type="button" onClick={run} disabled={running} className={styles.run}>{running ? 'Running…' : 'Run tests'}</button>
       <span role="status" className={styles.status}>{running ? 'Running current files…' : results
         ? ['passed', 'failed', 'pending'].map(status => `${results.filter(test => test.status === status).length} ${status}`).join(' · ')
-        : report && 'error' in report ? report.error : 'Run your tests here with the lesson’s Vitest simulator.'}</span>
+        : report && 'error' in report ? report.error : 'Runs Store.test.ts right here in the page.'}</span>
     </div>
     {submitted && submitted !== signature && <p role="status" className={styles.intro}>Code changed. Run again for current results.</p>}
     {results && <ul className={styles.results}>{results.map((test, index) => <li key={index}>

@@ -5,7 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
- .browserWindow {
+/* Infima's light --ifm-background-color is transparent; the course shell supplies an opaque surface. */
+.browserWindow {
+  --browser-window-surface: var(--studio-surface, var(--ifm-background-surface-color));
   border: 3px solid var(--ifm-color-emphasis-200);
   border-radius: var(--ifm-global-radius);
   box-shadow: var(--ifm-global-shadow-lw);
@@ -34,15 +36,11 @@
   width: 10%;
 }
 
-[data-theme='light'] {
-  --ifm-background-color: #fff;
-}
-
 .browserWindowAddressBar {
   flex: 1 0;
   margin: 0 1rem 0 0.5rem;
   border-radius: 12.5px;
-  background-color: var(--ifm-background-color);
+  background-color: var(--browser-window-surface);
   color: var(--ifm-color-gray-800);
   padding: 5px 15px;
   font: 400 13px Arial, sans-serif;
@@ -76,7 +74,7 @@
 }
 
 .browserWindowBody {
-  background-color: var(--ifm-background-color);
+  background-color: var(--browser-window-surface);
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
   padding: 1rem;
