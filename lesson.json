@@ -1,6 +1,6 @@
 {
   "id": "04-04-global-store",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Give each CounterStore an id and add a Store with counters and addCounter.",

@@ -1,4 +1,4 @@
-# Global store + action for adding — start
+# Global store + action for adding — solution
 
 Keep a list of counters in a global Store and add counters with an action.
 

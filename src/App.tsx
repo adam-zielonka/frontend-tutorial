@@ -1,9 +1,11 @@
 import { observer } from 'mobx-react-lite';
-import { store } from './Store';
+import { CounterStore, store } from './Store';
 import './styles.css';
 
-const Counter = observer(() => {
-  const { value, add, reset } = store;
+type Props = { counter: CounterStore };
+
+const Counter = observer(({ counter }: Props) => {
+  const { value, add, reset } = counter;
 
   return <div className="counter">
     <output>{value}</output>
@@ -15,8 +17,13 @@ const Counter = observer(() => {
   </div>;
 });
 
-export default function App() {
+function App() {
   return <main className="app">
-    <Counter />
+    {store.counters.map(counter => (
+      <Counter key={counter.id} counter={counter} />
+    ))}
+    <button onClick={store.addCounter}>+</button>
   </main>;
 }
+
+export default observer(App);
