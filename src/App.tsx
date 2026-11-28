@@ -5,10 +5,11 @@ import './styles.css';
 type Props = { counter: CounterStore };
 
 const Counter = observer(({ counter }: Props) => {
-  const { value, add, reset } = counter;
+  const { value, add, reset, setValue } = counter;
 
   return <div className="counter">
-    <output>{value}</output>
+    <input aria-label="Value" value={value}
+      onChange={e => setValue(e.target.value)} />
     <button className="remove" aria-label="Remove"
       onClick={() => store.removeCounter(counter)}>X</button>
     <button onClick={() => add(-100)}>-100</button>

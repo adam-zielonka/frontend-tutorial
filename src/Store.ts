@@ -14,6 +14,10 @@ export class CounterStore {
     this.value += value;
   };
 
+  setValue = (value: string) => {
+    if (!isNaN(+value)) this.value = +value;
+  };
+
   reset = () => {
     this.value = 0;
   };
@@ -45,3 +49,8 @@ export class Store {
 }
 
 export const store = new Store();
+
+declare global {
+  interface Window { store: Store }
+}
+window.store = store;

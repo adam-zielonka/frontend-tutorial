@@ -1,4 +1,4 @@
-# Value to input — start
+# Value to input — solution
 
 Let users type the value, and reach the store from the browser console.
 

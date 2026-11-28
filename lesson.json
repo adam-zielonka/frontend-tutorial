@@ -1,6 +1,6 @@
 {
   "id": "04-08-value-to-input",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "Add setValue to CounterStore.",
