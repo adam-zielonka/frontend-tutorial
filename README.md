@@ -1,4 +1,4 @@
-# Write the first test — start
+# Write the first test — solution
 
 Watch a test fail, fix it, then test typing 42 and adding 1.
 

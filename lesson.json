@@ -1,6 +1,6 @@
 {
   "id": "06-01-first-test",
-  "variant": "start",
+  "variant": "solution",
   "release": "v6",
   "tasks": [
     "new counter: expect 1, read the failure, then fix it to 0.",
