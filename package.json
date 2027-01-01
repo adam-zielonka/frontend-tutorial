@@ -39,9 +39,9 @@
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
-    "mobx": "7.1.8",
+    "mobx": "7.1.9",
     "sucrase": "^3.35.1",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   },
   "browserslist": {
     "production": [
